@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel Admin • Fun Turnamen Mobile Legends</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body class="page-admin">
+
+<div class="bg-scene" aria-hidden="true">
+  <div class="lay glow-a"></div>
+  <div class="map-grid"></div>
+  <div class="scan"></div>
+  <div class="fog"></div>
+  <div class="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<div id="loader">
+  <div class="loader-emblem">
+    <div class="loader-hex"><span>ML</span></div>
+    <div class="loader-title">Command</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
+      <span><b>Turnamen ML</b><small>Command Center</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <div class="nav-links" id="navLinks"></div>
+  </div>
+</nav>
+
+<main>
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Tournament Command Center</span>
+      <h1 class="section-title"><span class="orn">◆</span>Panel Admin<span class="orn">◆</span></h1>
+      <p class="section-sub">Persetujuan tim, jadwal, kode room, skor, sampai pengumuman juara.</p>
+    </div>
+
+    <div class="flex-between mb" data-reveal>
+      <span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#settings"></use></svg> Mode Admin</span>
+      <a href="bracket.html" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Papan Publik <svg class="ico"><use href="assets/icons.svg#external"></use></svg></a>
+    </div>
+
+    <!-- RINGKASAN -->
+    <div class="stat-grid mb" id="stats" data-reveal-group></div>
+
+    <!-- TABS -->
+    <div class="tabs" data-reveal>
+      <button class="tab active" data-tab="teams"><svg class="ico"><use href="assets/icons.svg#users"></use></svg> Tim &amp; Persetujuan <span class="badge badge-red tab-cnt hidden" id="tabFpCount">0</span></button>
+      <button class="tab" data-tab="agenda"><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Event &amp; Agenda</button>
+      <button class="tab" data-tab="survey"><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Survey</button>
+      <button class="tab" data-tab="matches"><svg class="ico"><use href="assets/icons.svg#sword"></use></svg> Jadwal &amp; Skor</button>
+      <button class="tab" data-tab="voting"><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Voting</button>
+      <button class="tab" data-tab="announce"><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Pengumuman</button>
+      <button class="tab" data-tab="data"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Data &amp; Excel</button>
+      <button class="tab" data-tab="site"><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Setelan Situs</button>
+    </div>
+    <p class="hint tabs-hint" id="tabsHint" hidden>
+      <svg class="ico"><use href="assets/icons.svg#list"></use></svg>
+      Geser tab ke arah samping — masih ada menu lain di sebelah kanan.
+    </p>
+
+    <!-- ===== TAB EVENT & AGENDA ===== -->
+    <div class="tab-panel" id="panel-agenda">
+      <div class="grid grid-2">
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Daftar Event</h3>
+          <p class="hint">Event aktif menentukan data yang tampil di semua halaman. Status <b>Ditutup</b> = pendaftaran tim nonaktif, pengunjung hanya bisa melihat.</p>
+          <div id="eventList" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
+
+          <!-- ===== FORM UBAH EVENT ===== -->
+          <div class="divider" id="evEditDivider" hidden></div>
+          <form class="form" id="eventEditForm" hidden>
+            <h3 id="evEditTitle"><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Ubah Event</h3>
+            <p class="hint">Informasi, hadiah &amp; nomor WA ini yang tampil di beranda untuk event tersebut.</p>
+            <input type="hidden" id="eveId">
+            <div class="field"><label>Nama Event</label><input id="eveName" required maxlength="60"></div>
+            <div class="field"><label>Jadwal (WIB)</label><input type="datetime-local" id="eveSchedule" required></div>
+            <div class="field"><label>Deskripsi</label><textarea id="eveDesc" rows="2" maxlength="400"></textarea></div>
+            <div class="field"><label>Informasi Event (tampil di beranda)</label>
+              <textarea id="eveInfo" rows="3" maxlength="1000" placeholder="Format, aturan main, kode room, dll."></textarea></div>
+            <div class="field"><label>Hadiah (satu baris satu hadiah)</label>
+              <textarea id="eveHadiah" rows="3" maxlength="1400" placeholder="Juara 1 — Hadiah rahasia&#10;Juara 2 — Hadiah rahasia&#10;Juara 3 — Hadiah rahasia"></textarea></div>
+            <div class="form-row">
+              <div class="field"><label>No. WA Panitia (62xxx)</label><input id="eveWa" inputmode="numeric" placeholder="6281234567890"></div>
+              <div class="field"><label>Link Grup WA</label><input id="eveWaGroup" placeholder="https://chat.whatsapp.com/..."></div>
+            </div>
+            <div class="field"><label>Status</label>
+              <select id="eveStatus"><option value="open">DIBUKA (bisa daftar)</option><option value="closed">DITUTUP (lihat saja)</option></select>
+            </div>
+            <div class="flex" style="gap:8px">
+              <button class="btn" style="flex:1"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan</button>
+              <button type="button" class="btn btn-ghost" id="eveCancel">Batal</button>
+            </div>
+          </form>
+
+          <div class="divider"></div>
+          <h3><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Event</h3>
+          <form class="form mt-sm" id="eventForm">
+            <div class="field"><label>Nama Event</label><input id="evName" placeholder="Contoh: FUN TURNAMEN FEBRUARI" required maxlength="60"></div>
+            <div class="field"><label>Jadwal (WIB)</label><input type="datetime-local" id="evSchedule" required></div>
+            <div class="field"><label>Deskripsi</label><textarea id="evDesc" rows="3" placeholder="Deskripsi singkat event…" maxlength="400"></textarea></div>
+            <div class="field"><label>Informasi Event (tampil di beranda)</label>
+              <textarea id="evInfo" rows="3" maxlength="1000" placeholder="Format, aturan main, kode room, dll."></textarea></div>
+            <div class="field"><label>Hadiah (satu baris satu hadiah)</label>
+              <textarea id="evHadiah" rows="3" maxlength="1400" placeholder="Juara 1 — Trofi&#10;Juara 2 — Merchandise&#10;Juara 3 — Voucher pulsa"></textarea></div>
+            <div class="form-row">
+              <div class="field"><label>No. WA Panitia (62xxx)</label><input id="evWa" inputmode="numeric" placeholder="6281234567890"></div>
+              <div class="field"><label>Link Grup WA</label><input id="evWaGroup" placeholder="https://chat.whatsapp.com/..."></div>
+            </div>
+            <div class="field"><label>Status</label>
+              <select id="evStatus"><option value="open">DIBUKA (bisa daftar)</option><option value="closed">DITUTUP (lihat saja)</option></select>
+            </div>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Event</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Set Tanggal &amp; Jam Resmi</h3>
+          <p class="hint">Dipakai untuk countdown beranda, kartu event, dan penguncian data tim di H-7.</p>
+          <form class="form mt-sm" id="agendaForm">
+            <div class="field">
+              <label><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Waktu Mulai Event (WIB)</label>
+              <input type="datetime-local" id="agDate" required>
+            </div>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Agenda</button>
+          </form>
+          <div class="divider"></div>
+          <button class="btn btn-ghost btn-block" id="agPreset"><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Pakai Tanggal Suara Terbanyak</button>
+          <div class="mt-sm" id="agendaInfo"></div>
+        </div>
+      </div>
+      <div class="panel mt">
+        <h3><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Referensi Hasil Voting</h3>
+        <p class="hint">Suara terbanyak menjadi bahan pertimbangan — <b>tanggal resmi tetap Anda pilih manual</b> (bisa berbeda dari suara terbanyak, misal karena alasan teknis).</p>
+        <div id="agendaVotes" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
+      </div>
+    </div>
+
+    <!-- ===== TAB SURVEY ===== -->
+    <div class="tab-panel" id="panel-survey">
+      <div class="grid grid-2">
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Pertanyaan Survey</h3>
+          <p class="hint">Ditampilkan di form pendaftaran tim. <b>Tipe pilihan</b> muncul sebagai persentase; <b>tipe teks</b> tampil sebagai daftar jawaban.</p>
+          <div id="surveyList" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
+          <div class="divider"></div>
+          <form class="form mt-sm" id="surveyForm">
+            <div class="field"><label>Pertanyaan</label><input id="svQ" placeholder="Contoh: Dari mana Anda mengenal turnamen ini?" required></div>
+            <div class="form-row">
+              <div class="field"><label>Tipe</label>
+                <select id="svType"><option value="choice">Pilihan (muncul persentase)</option><option value="text">Teks bebas</option></select>
+              </div>
+              <div class="field"><label>Wajib diisi</label>
+                <select id="svReq"><option value="0">Tidak</option><option value="1">Ya, wajib</option></select>
+              </div>
+            </div>
+            <div class="field" id="svOptWrap"><label>Opsi (pisahkan dengan koma)</label>
+              <input id="svOpts" placeholder="Instagram, WhatsApp, Teman, Lainnya"></div>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Pertanyaan</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Persentase Jawaban</h3>
+          <p class="hint">Dihitung dari seluruh tim yang sudah mendaftar pada event aktif.</p>
+          <div id="surveyResults" class="form mt-sm" style="gap:16px"><p class="muted">Memuat…</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB TIM ===== -->
+    <div class="tab-panel active" id="panel-teams">
+
+      <!-- NOTIFIKASI: PERMINTAAN LUPA PASSWORD DARI HALAMAN LOGIN -->
+      <div class="panel mb" id="fpPanel">
+        <div class="flex-between">
+          <div class="flex" style="gap:12px; align-items:flex-start">
+            <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg#bell"></use></svg>
+            <div>
+              <h3>Permintaan Lupa Password <span class="badge badge-red hidden" id="fpCount">0</span></h3>
+              <p class="hint">Masuk otomatis dari halaman login (username ketua + email / no. WA). Setelah dibantu reset, <b>tandai selesai</b> — atau kirim password langsung lewat WhatsApp.</p>
+            </div>
+          </div>
+          <span class="badge badge-muted" id="fpSummary">Belum ada permintaan</span>
+        </div>
+        <div id="fpList" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
+      </div>
+
+      <div class="flex-between mb">
+        <div class="flex">
+          <select id="filterPay" style="width:auto">
+            <option value="">Semua status</option>
+            <option value="unpaid">Menunggu konfirmasi</option>
+            <option value="reported">Sudah dikonfirmasi</option>
+            <option value="verified">Disetujui</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+          <span class="hint" id="teamCount"></span>
+        </div>
+        <a href="#" id="waAll" class="btn btn-green btn-sm"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Grup WhatsApp</a>
+      </div>
+      <div class="table-wrap" data-reveal>
+        <table class="tbl-teams">
+          <thead>
+            <tr><th>Tim</th><th>Kapten</th><th>WA</th><th>Anggota</th><th id="thStatus">Status Pendaftaran</th><th>Aksi</th></tr>
+          </thead>
+          <tbody id="teamRows"><tr><td colspan="6" class="muted">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ===== TAB PERTANDINGAN ===== -->
+    <div class="tab-panel" id="panel-matches">
+      <div class="panel mb">
+        <div class="flex-between">
+          <div class="flex" style="gap:14px; align-items:flex-start">
+            <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg#sword"></use></svg>
+            <div>
+              <h3>Buat Bracket</h3>
+              <p>Pohon pertandingan otomatis dari tim yang <b>sudah disetujui panitia</b> &amp; <b>tidak berstatus tidak ikut</b>. Susunan diacak, <b>bye disebar merata</b> supaya seadil mungkin.</p>
+            </div>
+          </div>
+          <button class="btn" id="genBracket"><svg class="ico"><use href="assets/icons.svg#refresh"></use></svg> Buat / Ulangi</button>
+        </div>
+      </div>
+      <div id="matchList" class="grid" style="gap:14px"><p class="muted">Memuat…</p></div>
+    </div>
+
+    <!-- ===== TAB VOTING ===== -->
+    <div class="tab-panel" id="panel-voting">
+      <div class="grid grid-2">
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Hasil Voting</h3>
+          <div id="voteResult" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
+        </div>
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Opsi</h3>
+          <form class="form mt-sm" id="voteOptForm">
+            <div class="field"><label>Jenis Suara</label>
+              <select id="voType"><option value="date">Tanggal</option><option value="time">Jam Pelaksanaan</option></select>
+            </div>
+            <div class="field"><label>Label</label><input id="voLabel" placeholder="Contoh: Sabtu, 27 Des 2026 / 19.00 WIB" required></div>
+            <div class="field" id="voDateWrap"><label>Tanggal</label><input type="date" id="voDate"></div>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Opsi</button>
+          </form>
+          <div class="divider"></div>
+          <h3><svg class="ico"><use href="assets/icons.svg#trash"></use></svg> Hapus Opsi</h3>
+          <div id="voteOptList" class="form mt-sm" style="gap:8px"></div>
+        </div>
+      </div>
+
+      <!-- IDENTITAS VOTER / BLACKLIST -->
+      <div class="panel mt">
+        <div class="flex-between">
+          <div>
+            <h3><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Identitas Voter &amp; Anti-Duplikat</h3>
+            <p class="hint">Sistem menolak otomatis suara ganda (1 identitas + 1 device = 1 suara). Blokir identitas/device di sini bila ada kecurangan — mereka tidak akan bisa voting lagi.</p>
+          </div>
+          <span id="voterCount" class="badge badge-muted"></span>
+        </div>
+        <div id="voterList" class="form mt-sm" style="gap:8px"><p class="muted">Memuat…</p></div>
+      </div>
+    </div>
+
+    <!-- ===== TAB PENGUMUMAN ===== -->
+    <div class="tab-panel" id="panel-announce">
+      <div class="grid grid-2">
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Buat Pengumuman</h3>
+          <form class="form mt-sm" id="annForm">
+            <div class="field"><label>Judul</label><input id="annTitle" placeholder="Judul pengumuman" required></div>
+            <div class="field"><label>Isi</label><textarea id="annBody" rows="5" placeholder="Tulis pengumuman…" required></textarea></div>
+            <label class="check-label small"><input type="checkbox" id="annChamp"> Tandai sebagai pengumuman JUARA</label>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Terbitkan</button>
+          </form>
+        </div>
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#bell"></use></svg> Sudah Terbit</h3>
+          <div class="announce mt-sm" id="annList" style="gap:12px"><p class="muted">Memuat…</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB DATA ===== -->
+    <div class="tab-panel" id="panel-data">
+      <div class="grid grid-2">
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Export ke Excel</h3>
+          <p>Unduh seluruh data sebagai file <b>.xlsx</b> — siap dibuka di Excel / Google Sheets.</p>
+          <div class="form mt-sm">
+            <button class="btn btn-block" data-export="teams"><svg class="ico"><use href="assets/icons.svg#users"></use></svg> Data Tim</button>
+            <button class="btn btn-blue btn-block" data-export="matches"><svg class="ico"><use href="assets/icons.svg#sword"></use></svg> Jadwal &amp; Hasil</button>
+            <button class="btn btn-green btn-block" data-export="votes"><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Hasil Voting</button>
+            <button class="btn btn-ghost btn-block" data-export="all"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Semua (1 file)</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#settings"></use></svg> Mode Demo (lokal)</h3>
+          <p>Hanya muncul saat website berjalan tanpa Supabase. Mengembalikan data ke contoh awal.</p>
+          <button class="btn btn-red btn-block mt-sm" id="resetDemo"><svg class="ico"><use href="assets/icons.svg#refresh"></use></svg> Reset Data Demo</button>
+          <div class="divider"></div>
+          <h3><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Akses</h3>
+          <p>Admin = akun dengan role <b>admin</b> di Supabase. Di mode demo: <b>admin@turnamen.id / admin123</b>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TAB SETELAN SITUS (ikon tab + nama website) ===== -->
+    <div class="tab-panel" id="panel-site">
+      <div class="grid grid-2">
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Ikon Website (Tab Browser)</h3>
+          <p class="hint">Ikon kecil di sebelah judul halaman pada tab browser, tampil otomatis di <b>semua halaman</b>. Format gambar PNG / JPG / WebP / SVG, maksimal 2 MB — otomatis dikecilkan ke 128 px supaya ringan.</p>
+
+          <div class="site-ico-row mt-sm">
+            <div class="site-ico-prev"><img id="siteIcoPrev" alt="Pratinjau ikon website"></div>
+            <div class="site-ico-meta">
+              <b id="siteIcoName">Ikon bawaan</b>
+              <span class="hint" id="siteIcoSize">Belum ada ikon kustom.</span>
+            </div>
+          </div>
+
+          <div class="form mt-sm">
+            <input type="file" id="siteIcoFile" class="file-input" accept="image/*" aria-label="Pilih gambar ikon website">
+            <label class="btn btn-block" for="siteIcoFile"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Unggah Gambar Ikon</label>
+            <button type="button" class="btn btn-red btn-block" id="siteIcoReset"><svg class="ico"><use href="assets/icons.svg#refresh"></use></svg> Kembalikan Ikon Bawaan</button>
+            <p class="hint">Gambar langsung tersimpan dan aktif begitu dipilih — tidak perlu menekan tombol simpan.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Nama Website</h3>
+          <p class="hint">Tampil di tab browser (setelah nama halaman) dan sebagai merek di navbar <b>semua halaman</b>. Contoh: <b>TURNAMEN ML</b>.</p>
+          <form class="form mt-sm" id="siteForm">
+            <div class="field">
+              <label for="siteTitle">Nama Website</label>
+              <input id="siteTitle" maxlength="40" placeholder="Turnamen ML" autocomplete="off" required>
+            </div>
+            <button type="submit" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Nama Website</button>
+          </form>
+          <div class="divider"></div>
+          <p class="hint">Setelan ikon &amp; nama ini disimpan bersama data website, sehingga berlaku untuk semua halaman dan semua pengunjung — termasuk setelah situs di-deploy.</p>
+        </div>
+
+        <!-- ===== BIAYA PENDAFTARAN (gratis / bayar per tim) ===== -->
+        <div class="panel">
+          <h3><svg class="ico"><use href="assets/icons.svg#wallet"></use></svg> Biaya Pendaftaran</h3>
+          <p class="hint">Pilih apakah tim dikenai biaya saat mendaftar. Berlaku di <b>semua halaman</b>: beranda, pendaftaran, dashboard kapten, dan daftar tim di panel ini.</p>
+
+          <form class="form mt-sm" id="entryForm">
+            <div class="field">
+              <label for="entryMode">Mode Pendaftaran</label>
+              <select id="entryMode">
+                <option value="paid">BAYAR PER TIM</option>
+                <option value="free">GRATIS (tanpa biaya)</option>
+              </select>
+            </div>
+            <div class="field" id="entryFeeField">
+              <label for="entryFee">Biaya per Tim (Rp)</label>
+              <input id="entryFee" inputmode="numeric" pattern="[0-9]*" placeholder="25000" autocomplete="off">
+              <span class="hint" id="entryFeeHint">Nominal yang dibayar tiap tim untuk ikut turnamen.</span>
+            </div>
+            <button type="submit" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Biaya Pendaftaran</button>
+          </form>
+
+          <div class="divider"></div>
+          <p class="hint">Mode <b>Bayar per tim</b> menampilkan tombol <b>Lunasi Pembayaran</b> di dashboard kapten serta status <b>Belum Bayar / Lunas</b> pada daftar tim. Mode <b>Gratis</b> memakai alur <b>Konfirmasi Ikut</b> seperti semula.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div>© <span id="year"></span> <b class="gold">Fun Turnamen Mobile Legends</b> • Panel Admin</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/motion.js?v=3"></script>
+<script src="js/app.js?v=6"></script>
+<script>
+App.boot('admin.html');
+const CFG = window.APP_CONFIG;
+document.getElementById('year').textContent = new Date().getFullYear();
+
+let ME = null;
+let TEAMS = [], MATCHES = [], ROOMS = [], USERS = [];
+let SITE_ICON = '';   /* data URL ikon tab yang tersimpan */
+let ENTRY = { mode: 'paid', paid: true, configured: 25000, fee: 25000 }; /* biaya pendaftaran */
+
+/* ---------- tabs ---------- */
+const TAB_BAR = document.querySelector('.tabs');
+const TAB_HINT = document.getElementById('tabsHint');
+
+/* penanda "geser ke kanan": bayangan tepi + petunjuk, hanya bila tab memang lebih lebar */
+function syncTabScroll() {
+  if (!TAB_BAR) return;
+  const more = (TAB_BAR.scrollWidth - TAB_BAR.clientWidth) > 4;
+  TAB_BAR.classList.toggle('has-more', more);
+  TAB_BAR.classList.toggle('at-end',
+    more && (TAB_BAR.scrollLeft + TAB_BAR.clientWidth) >= (TAB_BAR.scrollWidth - 4));
+  if (TAB_HINT) TAB_HINT.hidden = !more;
+}
+/* bawa tab yang aktif ke tengah agar menu di ujung (mis. Setelan Situs) tak tersembunyi */
+function scrollTabIntoView(t) {
+  if (!TAB_BAR || !t || !TAB_BAR.scrollTo) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const target = TAB_BAR.scrollLeft
+    + (t.getBoundingClientRect().left - TAB_BAR.getBoundingClientRect().left)
+    - (TAB_BAR.clientWidth - t.offsetWidth) / 2;
+  const max = TAB_BAR.scrollWidth - TAB_BAR.clientWidth;
+  TAB_BAR.scrollTo({ left: Math.max(0, Math.min(max, target)), behavior: reduce ? 'auto' : 'smooth' });
+}
+
+document.querySelectorAll('.tab').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+    scrollTabIntoView(t);
+    syncTabScroll();
+  };
+});
+if (TAB_BAR) {
+  TAB_BAR.addEventListener('scroll', syncTabScroll, { passive: true });
+  window.addEventListener('resize', syncTabScroll);
+  syncTabScroll();
+}
+
+/* ---------- SETELAN SITUS: ikon tab + nama website ---------- */
+function paintSiteIcon() {
+  const img = document.getElementById('siteIcoPrev');
+  const nm = document.getElementById('siteIcoName');
+  const sz = document.getElementById('siteIcoSize');
+  if (!img || !nm || !sz) return;
+  img.src = SITE_ICON || App.DEFAULT_FAVICON;
+  if (SITE_ICON) {
+    nm.textContent = 'Ikon kustom aktif';
+    sz.textContent = Math.max(1, Math.round(SITE_ICON.length / 1024)) + ' KB • tampil di tab semua halaman';
+  } else {
+    nm.textContent = 'Ikon bawaan';
+    sz.textContent = 'Belum ada ikon kustom — memakai lambang turnamen bawaan.';
+  }
+}
+
+async function renderSiteSettings() {
+  const s = await Store.getSettings();
+  SITE_ICON = String(s.site_icon || '').trim();
+  const inp = document.getElementById('siteTitle');
+  if (inp && document.activeElement !== inp) inp.value = String(s.site_title || '').trim() || App.SITE_NAME_DEFAULT;
+  paintSiteIcon();
+
+  /* --- biaya pendaftaran (gratis / bayar per tim) --- */
+  const e = await Store.getEntry();
+  const mSel = document.getElementById('entryMode');
+  const fInp = document.getElementById('entryFee');
+  if (mSel && document.activeElement !== mSel) mSel.value = e.mode;
+  if (fInp && document.activeElement !== fInp) fInp.value = String(e.configured);
+  paintEntryFee();
+}
+
+/* tampilan field biaya mengikuti mode yang dipilih */
+function paintEntryFee() {
+  const mSel = document.getElementById('entryMode');
+  const field = document.getElementById('entryFeeField');
+  const hint = document.getElementById('entryFeeHint');
+  if (!mSel || !field) return;
+  const paid = mSel.value === 'paid';
+  field.hidden = !paid;
+  if (hint) hint.textContent = paid
+    ? 'Nominal yang dibayar tiap tim untuk ikut turnamen.'
+    : 'Mode gratis — tidak ada biaya yang ditagihkan.';
+}
+
+/* baca file gambar -> data URL ringan (maks 128 px) */
+function readSiteIcon(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return reject(new Error('Tidak ada gambar dipilih.'));
+    if (!/^image\//.test(file.type || '')) return reject(new Error('File harus berupa gambar (PNG, JPG, WebP, atau SVG).'));
+    if (file.size > 2 * 1024 * 1024) return reject(new Error('Ukuran gambar maksimal 2 MB.'));
+    const fr = new FileReader();
+    fr.onerror = () => reject(new Error('File gagal dibaca.'));
+    fr.onload = () => {
+      const src = String(fr.result || '');
+      if ((file.type || '') === 'image/svg+xml') {
+        return src.length > 120000 ? reject(new Error('SVG terlalu besar — gunakan gambar PNG.')) : resolve(src);
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const max = 128;
+          const w0 = img.naturalWidth || img.width || 1;
+          const h0 = img.naturalHeight || img.height || 1;
+          const k = Math.min(1, max / Math.max(w0, h0));
+          const w = Math.max(1, Math.round(w0 * k));
+          const h = Math.max(1, Math.round(h0 * k));
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          if (!ctx) return reject(new Error('Browser ini tidak mendukung pemrosesan gambar.'));
+          ctx.drawImage(img, 0, 0, w, h);
+          let out = '';
+          try { out = c.toDataURL('image/png'); }
+          catch (e) { return reject(new Error('Gambar tidak bisa diproses.')); }
+          if (out.length > 160000) {   /* PNG masih berat -> JPEG dengan latar putih */
+            ctx.globalCompositeOperation = 'destination-over';
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            try { out = c.toDataURL('image/jpeg', 0.86); }
+            catch (e) { return reject(new Error('Gambar tidak bisa diproses.')); }
+          }
+          if (out.length > 160000) return reject(new Error('Gambar terlalu berat — coba gambar lain.'));
+          resolve(out);
+        } catch (e) { reject(new Error('Gambar tidak bisa diproses.')); }
+      };
+      img.onerror = () => reject(new Error('Format gambar tidak didukung browser.'));
+      img.src = src;
+    };
+    fr.readAsDataURL(file);
+  });
+}
+
+document.getElementById('siteIcoFile').addEventListener('change', async function () {
+  const f = this.files && this.files[0];
+  if (!f) return;
+  let data;
+  try { data = await readSiteIcon(f); }
+  catch (e) { this.value = ''; return App.toast(e.message, 'err'); }
+  this.value = '';
+  const r = await Store.setSettings({ site_icon: data });
+  if (r.error) return App.toast(r.error, 'err');
+  SITE_ICON = data;
+  paintSiteIcon();
+  App.toast('Ikon website diperbarui — langsung aktif di semua halaman.', 'ok');
+});
+
+document.getElementById('siteIcoReset').addEventListener('click', async function () {
+  if (!SITE_ICON) return App.toast('Masih memakai ikon bawaan.', '');
+  this.disabled = true;
+  const r = await Store.setSettings({ site_icon: '' });
+  this.disabled = false;
+  if (r.error) return App.toast(r.error, 'err');
+  SITE_ICON = '';
+  paintSiteIcon();
+  App.toast('Ikon dikembalikan ke bawaan.', 'ok');
+});
+
+document.getElementById('siteForm').addEventListener('submit', async function (e) {
+  e.preventDefault();
+  const btn = this.querySelector('button[type="submit"]');
+  const inp = document.getElementById('siteTitle');
+  const title = (inp.value || '').trim().slice(0, 40) || App.SITE_NAME_DEFAULT;
+  if (btn) btn.disabled = true;
+  const r = await Store.setSettings({ site_title: title });
+  if (btn) btn.disabled = false;
+  if (r.error) return App.toast(r.error, 'err');
+  if (inp) inp.value = title;
+  App.toast('Nama website disimpan — berlaku di tab & navbar semua halaman.', 'ok');
+});
+
+/* --- BIAYA PENDAFTARAN: mode gratis / bayar per tim --- */
+document.getElementById('entryMode').addEventListener('change', paintEntryFee);
+
+document.getElementById('entryForm').addEventListener('submit', async function (ev) {
+  ev.preventDefault();
+  const mSel = document.getElementById('entryMode');
+  const fInp = document.getElementById('entryFee');
+  const mode = mSel.value === 'free' ? 'free' : 'paid';
+  let fee = parseInt(String(fInp.value || '').replace(/\D/g, ''), 10);
+  if (!isFinite(fee) || fee < 0) fee = 25000;
+  if (mode === 'paid' && fee <= 0) {
+    const cur = await Store.getEntry();
+    fInp.value = String(cur.configured);   /* kembalikan nominal terakhir */
+    return App.toast('Biaya per tim harus lebih dari 0.', 'err');
+  }
+  const btn = this.querySelector('button[type="submit"]');
+  if (btn) btn.disabled = true;
+  const r = await Store.setSettings({ entry_mode: mode, entry_fee: fee });
+  if (btn) btn.disabled = false;
+  if (r.error) return App.toast(r.error, 'err');
+  fInp.value = String(fee);
+  paintEntryFee();
+  App.applyEntryInfo(await Store.getEntry());
+  App.toast(mode === 'paid'
+    ? 'Biaya ' + App.fmtRupiah(fee) + ' per tim aktif di semua halaman.'
+    : 'Pendaftaran diatur GRATIS — tidak ada biaya di semua halaman.', 'ok');
+});
+
+/* ---------- render ---------- */
+async function render() {
+  if (!ME) return;
+  [TEAMS, MATCHES, ROOMS, USERS] = await Promise.all([
+    Store.listTeams(), Store.listMatches(), Store.listRooms(), Store.listUsers()
+  ]);
+
+  const verified = TEAMS.filter(t => t.payment_status === 'verified').length;
+  const reported = TEAMS.filter(t => t.payment_status === 'reported').length;
+  const votes = await Store.voteCounts();
+  ENTRY = await Store.getEntry();
+  const paid = ENTRY.paid;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><b>${TEAMS.length}</b><span>Tim Terdaftar</span></div>
+    <div class="stat"><b>${verified}</b><span>${paid ? 'Lunas' : 'Disetujui'}</span></div>
+    <div class="stat"><b>${reported}</b><span>${paid ? 'Menunggu Verifikasi' : 'Menunggu Persetujuan'}</span></div>
+    <div class="stat"><b>${votes.total}</b><span>Suara Voting</span></div>
+    <div class="stat"><b>${MATCHES.length}</b><span>Pertandingan</span></div>`;
+
+  renderTeams();
+  renderPassReqs();
+  renderEvents();
+  renderAgenda();
+  renderSurvey();
+  renderMatches();
+  renderVoting();
+  renderVoters();
+  renderAnnouncements();
+  renderSiteSettings();
+}
+
+/* ===== EVENT ===== */
+async function renderEvents() {
+  const [events, active] = await Promise.all([Store.listEvents(), Store.getActiveEvent()]);
+  const box = document.getElementById('eventList');
+  if (!events.length) { box.innerHTML = '<p class="muted">Belum ada event.</p>'; return; }
+  box.innerHTML = events.map(ev => {
+    const isActive = active && ev.id === active.id;
+    const open = ev.status === 'open';
+    return `
+    <div style="background:rgba(7,11,22,.9); border:1px solid ${isActive ? 'rgba(243,197,82,.45)' : 'rgba(148,172,226,.22)'}; padding:13px 14px">
+      <div class="flex-between">
+        <b style="font-family:var(--display); font-size:19px; letter-spacing:1.2px; text-transform:uppercase">${App.esc(ev.name)}</b>
+        <div class="flex" style="gap:6px">
+          ${isActive ? '<span class="badge badge-gold">AKTIF</span>' : ''}
+          <span class="badge ${open ? 'badge-green' : 'badge-red'}">${open ? 'DIBUKA' : 'DITUTUP'}</span>
+        </div>
+      </div>
+      <div class="hint mt-sm">${App.fmtDate(ev.schedule)}${ev.description ? ' • ' + App.esc(ev.description) : ''}</div>
+      <div class="hint mt-sm">
+        Info: ${ev.info ? App.esc(ev.info.slice(0, 80)) + (ev.info.length > 80 ? '…' : '') : 'belum diatur'}<br>
+        Hadiah: ${(ev.hadiah || []).length ? ev.hadiah.length + ' baris (' + App.esc(String(ev.hadiah[0]).slice(0, 40)) + '…)' : 'belum diatur'} •
+        WA Panitia: ${ev.wa_panitia ? App.esc(ev.wa_panitia) : 'default config'} •
+        Grup WA: ${ev.wa_group ? 'ada' : 'default config'}
+      </div>
+      <div class="flex mt-sm" style="gap:6px; flex-wrap:wrap">
+        ${isActive ? '' : `<button class="btn btn-blue btn-sm" data-activate="${ev.id}"><svg class="ico"><use href="assets/icons.svg#external"></use></svg> Jadikan Aktif</button>`}
+        <button class="btn ${open ? 'btn-red' : 'btn-green'} btn-sm" data-toggle="${ev.id}">${open ? 'Tutup Pendaftaran' : 'Buka Pendaftaran'}</button>
+        <button class="btn btn-ghost btn-sm" data-editev="${ev.id}"><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Ubah</button>
+        <button class="btn btn-red btn-sm" data-delev="${ev.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-activate]').forEach(b => b.onclick = async () => {
+    b.disabled = true;
+    const r = await Store.setActiveEvent(b.dataset.activate);
+    b.disabled = false;
+    if (r.error) return App.toast(r.error, 'err');
+    App.toast('Event aktif diganti — semua halaman mengikuti event ini.', 'ok');
+    render();
+  });
+  box.querySelectorAll('[data-toggle]').forEach(b => b.onclick = async () => {
+    const ev = events.find(e => e.id === b.dataset.toggle);
+    const next = ev.status === 'open' ? 'closed' : 'open';
+    if (next === 'closed' && !confirm('Tutup pendaftaran event "' + ev.name + '"?\n\nPengunjung hanya bisa melihat voting, bracket & pengumuman.')) return;
+    const r = await Store.updateEvent(ev.id, { status: next });
+    if (r.error) return App.toast(r.error, 'err');
+    App.toast(next === 'open' ? 'Pendaftaran dibuka.' : 'Pendaftaran ditutup.', 'ok');
+    render();
+  });
+  box.querySelectorAll('[data-delev]').forEach(b => b.onclick = async () => {
+    if (!confirm('Hapus event ini? Data tim/voting event ini tetap tersimpan tapi tidak tampil.')) return;
+    const r = await Store.deleteEvent(b.dataset.delev);
+    if (r.error) return App.toast(r.error, 'err');
+    App.toast('Event dihapus.', 'ok');
+    render();
+  });
+  box.querySelectorAll('[data-editev]').forEach(b => b.onclick = async () => {
+    const ev = events.find(e => e.id === b.dataset.editev);
+    const f = document.getElementById('eventEditForm');
+    const d = ev.schedule ? new Date(ev.schedule) : null;
+    document.getElementById('eveId').value = ev.id;
+    document.getElementById('eveName').value = ev.name || '';
+    document.getElementById('eveSchedule').value =
+      d && !isNaN(d) ? new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+    document.getElementById('eveDesc').value = ev.description || '';
+    document.getElementById('eveInfo').value = ev.info || '';
+    document.getElementById('eveHadiah').value = (ev.hadiah || []).join('\n');
+    document.getElementById('eveWa').value = ev.wa_panitia || '';
+    document.getElementById('eveWaGroup').value = ev.wa_group || '';
+    document.getElementById('eveStatus').value = ev.status === 'closed' ? 'closed' : 'open';
+    document.getElementById('evEditTitle').innerHTML =
+      '<svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Ubah Event: ' + App.esc(ev.name);
+    f.hidden = false;
+    document.getElementById('evEditDivider').hidden = false;
+    f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    document.getElementById('eveName').focus();
+  });
+}
+
+/* simpan perubahan event */
+document.getElementById('eventEditForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const sched = document.getElementById('eveSchedule').value;
+  const r = await Store.updateEvent(document.getElementById('eveId').value, {
+    name: document.getElementById('eveName').value.trim(),
+    schedule: sched ? new Date(sched).toISOString() : null,
+    description: document.getElementById('eveDesc').value.trim(),
+    info: document.getElementById('eveInfo').value,
+    hadiah: document.getElementById('eveHadiah').value,
+    wa_panitia: document.getElementById('eveWa').value.trim(),
+    wa_group: document.getElementById('eveWaGroup').value.trim(),
+    status: document.getElementById('eveStatus').value
+  });
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Event diperbarui — beranda langsung mengikuti.', 'ok');
+  document.getElementById('eventEditForm').hidden = true;
+  document.getElementById('evEditDivider').hidden = true;
+  render();
+};
+document.getElementById('eveCancel').onclick = () => {
+  document.getElementById('eventEditForm').hidden = true;
+  document.getElementById('evEditDivider').hidden = true;
+};
+
+document.getElementById('eventForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const sched = document.getElementById('evSchedule').value;
+  const r = await Store.addEvent({
+    name: document.getElementById('evName').value.trim(),
+    schedule: sched ? new Date(sched).toISOString() : null,
+    description: document.getElementById('evDesc').value.trim(),
+    info: document.getElementById('evInfo').value,
+    hadiah: document.getElementById('evHadiah').value,
+    wa_panitia: document.getElementById('evWa').value.trim(),
+    wa_group: document.getElementById('evWaGroup').value.trim(),
+    status: document.getElementById('evStatus').value
+  });
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Event "' + r.event.name + '" ditambahkan.', 'ok');
+  e.target.reset();
+  render();
+};
+
+/* ===== SURVEY ===== */
+async function renderSurvey() {
+  const [qs, res] = await Promise.all([Store.listSurvey(), Store.surveyResults()]);
+  const list = document.getElementById('surveyList');
+  list.innerHTML = qs.length ? qs.map(q => `
+    <div style="background:rgba(7,11,22,.9); border:1px solid rgba(148,172,226,.22); padding:11px 13px">
+      <div class="flex-between">
+        <b class="small">${App.esc(q.q)}</b>
+        <button class="btn btn-red btn-sm" data-delsv="${q.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+      </div>
+      <div class="hint">${q.type === 'choice' ? 'Pilihan' : 'Teks bebas'}${q.required ? ' • wajib' : ''}${(q.options || []).length ? ' • ' + q.options.map(App.esc).join(' / ') : ''}</div>
+    </div>`).join('') : '<p class="muted">Belum ada pertanyaan — form pendaftaran tampil tanpa survey.</p>';
+  list.querySelectorAll('[data-delsv]').forEach(b => b.onclick = async () => {
+    if (!confirm('Hapus pertanyaan survey ini? Jawaban tim tersimpan tidak ikut terhapus.')) return;
+    const r = await Store.deleteSurveyQuestion(b.dataset.delsv);
+    if (r.error) return App.toast(r.error, 'err');
+    App.toast('Pertanyaan dihapus.', 'ok');
+    render();
+  });
+
+  const out = document.getElementById('surveyResults');
+  out.innerHTML = res.length ? res.map(r => {
+    const q = r.question;
+    let body;
+    if (q.type === 'text') {
+      body = r.texts.length
+        ? '<ul style="margin:8px 0 0; padding-left:18px">' + r.texts.map(t => '<li class="small">' + App.esc(t) + '</li>').join('') + '</ul>'
+        : '<p class="hint">Belum ada jawaban.</p>';
+    } else if (!r.total) {
+      body = '<p class="hint">Belum ada jawaban.</p>';
+    } else {
+      body = r.options.map(o => {
+        const pct = Math.round(o.count / r.total * 100);
+        return `<div class="vote-option" style="cursor:default">
+          <div class="vote-bar" style="width:${pct}%"></div>
+          <div class="v-label">${App.esc(o.label)}<div class="hint">${pct}% dari ${r.total} jawaban</div></div>
+          <div class="v-count">${o.count}</div>
+        </div>`;
+      }).join('');
+    }
+    return `<div>
+      <div class="eyebrow" style="font-size:12.5px">${App.esc(q.q)}</div>
+      <div class="form" style="gap:8px; margin-top:6px">${body}</div>
+      <p class="hint">${r.total} tim menjawab</p>
+    </div>`;
+  }).join('') : '<p class="muted">Belum ada pertanyaan survey.</p>';
+}
+
+document.getElementById('surveyForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const type = document.getElementById('svType').value;
+  const opts = document.getElementById('svOpts').value.split(',').map(s => s.trim()).filter(Boolean);
+  if (type === 'choice' && opts.length < 2) return App.toast('Tipe pilihan butuh minimal 2 opsi (pisahkan dengan koma).', 'err');
+  const r = await Store.saveSurveyQuestion({
+    q: document.getElementById('svQ').value.trim(),
+    type, options: type === 'choice' ? opts : [],
+    required: document.getElementById('svReq').value === '1'
+  });
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Pertanyaan ditambahkan ke form pendaftaran.', 'ok');
+  e.target.reset();
+  render();
+};
+document.getElementById('svType').onchange = (e) => {
+  document.getElementById('svOptWrap').classList.toggle('hidden', e.target.value === 'text');
+};
+document.getElementById('svType').dispatchEvent(new Event('change'));
+
+/* ===== AGENDA EVENT ===== */
+let AGENDA_TOP = null; /* opsi suara terbanyak (referensi) */
+
+async function renderAgenda() {
+  const [opts, res, settings] = await Promise.all([
+    Store.listVoteOptions('date'), Store.voteCounts('date'), Store.getSettings()
+  ]);
+  const total = res.total || 0;
+  const sorted = opts.slice().sort((a, b) => (res.counts[b.id] || 0) - (res.counts[a.id] || 0));
+  AGENDA_TOP = sorted.length ? sorted[0] : null;
+
+  const box = document.getElementById('agendaVotes');
+  if (!opts.length) {
+    box.innerHTML = '<p class="muted">Belum ada opsi tanggal — tambahkan di tab Voting.</p>';
+  } else {
+    box.innerHTML = sorted.map((o, i) => {
+      const c = res.counts[o.id] || 0;
+      const pct = total ? Math.round(c / total * 100) : 0;
+      return `<div class="vote-option" style="cursor:default">
+        <div class="vote-bar" style="width:${pct}%"></div>
+        <div class="v-label">${i === 0 ? '<span class="badge badge-gold" style="padding:1px 8px">Terbanyak</span> ' : ''}${App.esc(o.label)}<div class="hint">${pct}% dari total suara</div></div>
+        <div class="v-count">${c}</div>
+      </div>`;
+    }).join('') + `<p class="hint">Total suara: <b>${total}</b></p>`;
+  }
+
+  /* isi field tanggal sesuai agenda yang tersimpan (atau default) */
+  const input = document.getElementById('agDate');
+  if (!input.value) {
+    let base = settings.event_date;
+    if (!base && AGENDA_TOP) base = (AGENDA_TOP.vote_date || '') + 'T09:00';
+    if (!base) base = CFG.EVENT_DATE;
+    const d = new Date(base);
+    if (!isNaN(d)) input.value = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  }
+
+  /* info agenda aktif */
+  const info = document.getElementById('agendaInfo');
+  if (settings.event_date) {
+    const lock = new Date(new Date(settings.event_date).getTime() - 7 * 86400000);
+    info.innerHTML = `
+      <div class="flex-between" style="background:rgba(7,11,22,.9); border:1px solid rgba(243,197,82,.35); padding:12px 14px">
+        <div>
+          <div class="eyebrow" style="font-size:12px">Agenda Aktif</div>
+          <b class="gold" style="font-family:var(--display); font-size:20px; letter-spacing:1.4px">${App.fmtDate(settings.event_date)}</b>
+          <div class="hint">Data tim terkunci mulai ${App.fmtDate(lock.toISOString(), false)} (H-7)</div>
+        </div>
+      </div>`;
+  } else {
+    info.innerHTML = '<p class="hint">Belum ada agenda tersimpan — countdown beranda masih memakai tanggal default config.</p>';
+  }
+}
+
+document.getElementById('agendaForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const v = document.getElementById('agDate').value;
+  if (!v) return App.toast('Pilih tanggal & jam dulu.', 'err');
+  const r = await Store.setEventSchedule(new Date(v).toISOString());
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Agenda turnamen disimpan — countdown, kartu event & penguncian H-7 ikut diperbarui.', 'ok');
+  render();
+};
+
+document.getElementById('agPreset').onclick = () => {
+  if (!AGENDA_TOP) return App.toast('Belum ada opsi voting.', 'err');
+  const d = AGENDA_TOP.vote_date ? new Date(AGENDA_TOP.vote_date + 'T09:00') : new Date();
+  document.getElementById('agDate').value =
+    new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  App.toast('Tanggal suara terbanyak dimuat — tekan Simpan Agenda untuk menyimpan.', 'ok');
+};
+
+/* salin teks: clipboard modern → fallback execCommand (tanpa prompt) */
+async function copyText(text, okMsg) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = false; }
+  if (!ok) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed; top:0; left:0; opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand('copy');
+      ta.remove();
+    } catch (e) { ok = false; }
+  }
+  App.toast(ok ? okMsg : 'Gagal menyalin — salin manual: ' + text, ok ? 'ok' : 'err');
+}
+
+/* akun kapten sebuah tim (untuk menampilkan identitas & password) */
+function capUser(t) {
+  if (!t) return null;
+  return USERS.find(u =>
+    (t.captain_uid && u.id === t.captain_uid) ||
+    (t.captain_phone && (u.phone === t.captain_phone || u.login_id === t.captain_phone))
+  ) || null;
+}
+
+/* ===== TIM ===== */
+function renderTeams() {
+  const filter = document.getElementById('filterPay').value;
+  const list = TEAMS.filter(t => !filter || t.payment_status === filter);
+  const paid = ENTRY.paid;
+
+  /* ringkasan pembayaran: berapa tim yang lunas / belum bayar */
+  const lunas = TEAMS.filter(t => t.payment_status === 'verified').length;
+  const belum = TEAMS.filter(t => t.payment_status === 'unpaid' || t.payment_status === 'rejected').length;
+  const pending = TEAMS.filter(t => t.payment_status === 'reported').length;
+  document.getElementById('teamCount').textContent = paid
+    ? list.length + ' tim ditampilkan • ' + lunas + ' lunas, ' + pending + ' menunggu verifikasi, '
+      + belum + ' belum bayar' + (ENTRY.fee ? ' • ' + App.fmtRupiah(ENTRY.fee) + ' / tim' : '')
+    : list.length + ' tim ditampilkan';
+
+  /* label filter & judul kolom menyesuaikan mode biaya */
+  const th = document.getElementById('thStatus');
+  if (th) th.textContent = paid ? 'Status Pembayaran' : 'Status Pendaftaran';
+  const fo = document.getElementById('filterPay');
+  if (fo && fo.dataset.paid !== String(paid)) {
+    fo.dataset.paid = String(paid);
+    const labels = paid
+      ? ['Semua status', 'Belum bayar', 'Sudah bayar', 'Lunas', 'Ditolak']
+      : ['Semua status', 'Menunggu konfirmasi', 'Sudah dikonfirmasi', 'Disetujui', 'Ditolak'];
+    Array.prototype.forEach.call(fo.options, (o, i) => { if (labels[i]) o.textContent = labels[i]; });
+  }
+
+  const rows = document.getElementById('teamRows');
+  if (!list.length) { rows.innerHTML = '<tr><td colspan="6" class="muted">Tidak ada tim.</td></tr>'; return; }
+
+  rows.innerHTML = list.map(t => {
+    const cu = capUser(t);
+    return `
+    <tr>
+      <td data-label="Tim"><b>${App.esc(t.team_name)}</b>${t.absent ? ' <span class="badge badge-red" style="padding:1px 8px">Tidak Ikut</span>' : ''}<div class="hint">${App.fmtDate(t.created_at, false)}</div></td>
+      <td data-label="Kapten">
+        <b>${App.esc(t.captain_name)}</b>
+        ${cu ? `<div class="hint">${App.esc(cu.email)}</div>` : '<div class="hint">Akun peserta belum terhubung</div>'}
+        ${cu && cu.password ? `<button type="button" class="btn btn-ghost btn-sm" data-pw="${cu.id}"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lihat Sandi</button>` : ''}
+      </td>
+      <td data-label="WhatsApp"><a href="${App.waLink(t.captain_phone, 'Halo ' + t.captain_name + ', saya panitia turnamen.')} " target="_blank" rel="noopener" class="gold small">${App.esc(t.captain_phone)}</a></td>
+      <td data-label="Roster" class="small muted">${t.members.map(m => App.esc(m.nick)).join(', ')}</td>
+      <td data-label="Status">${App.payBadge(t.payment_status, paid)}<div class="hint">${App.esc(t.payment_note || '')}</div></td>
+      <td data-label="Aksi">
+        <div class="flex" style="gap:6px">
+          ${t.payment_status !== 'verified' ? `<button class="btn btn-green btn-sm" data-pay="${t.id}" data-status="verified">✓ Setujui</button>` : ''}
+          ${t.payment_status !== 'rejected' && t.payment_status !== 'verified' ? `<button class="btn btn-red btn-sm" data-pay="${t.id}" data-status="rejected">Tolak</button>` : ''}
+          ${t.payment_status !== 'unpaid' ? `<button class="btn btn-ghost btn-sm" data-pay="${t.id}" data-status="unpaid">Reset</button>` : ''}
+          <button class="btn ${t.absent ? 'btn-blue' : 'btn-red'} btn-sm" data-absent="${t.id}" title="Tim berkehalangan -> lawan menang walkover otomatis">${t.absent ? 'Izinkan Ikut' : 'Tidak Ikut'}</button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  /* lihat / sembunyikan password akun kapten (mode demo) */
+  rows.querySelectorAll('[data-pw]').forEach(b => {
+    b.onclick = () => {
+      const u = USERS.find(x => x.id === b.dataset.pw);
+      if (!u) return;
+      const cell = b.closest('td');
+      const open = cell.querySelector('.pw-box');
+      if (open) {
+        open.remove();
+        b.innerHTML = '<svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lihat Sandi';
+        return;
+      }
+      const box = document.createElement('div');
+      box.className = 'pw-box';
+      box.innerHTML = `<code class="pw-reveal">${App.esc(u.password)}</code>
+        <button type="button" class="btn btn-ghost btn-sm" data-pwcopy>Salin</button>`;
+      cell.appendChild(box);
+      b.innerHTML = '<svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Sembunyikan';
+      box.querySelector('[data-pwcopy]').onclick = () =>
+        copyText(u.password, 'Password ' + u.email + ' disalin.');
+    };
+  });
+
+  rows.querySelectorAll('[data-absent]').forEach(b => {
+    b.onclick = async () => {
+      const t = TEAMS.find(x => x.id === b.dataset.absent);
+      const now = !(t && t.absent);
+      if (now && !confirm('Tandai "' + (t ? t.team_name : '') + '" TIDAK IKUT?\n\nSistem otomatis:\n• lawannya MENANG WALKOVER & maju babak berikutnya\n• tim ini tersingkir dari bracket\n• slot diganti otomatis (bye) untuk lawan lain')) return;
+      b.disabled = true;
+      const r = await Store.setTeamAbsent(b.dataset.absent, now, now ? 'Berkehalangan (dikonfirmasi panitia)' : '');
+      b.disabled = false;
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast(now
+        ? 'Tim ditandai tidak ikut' + (r.walkovers ? ' — ' + r.walkovers + ' pertandingan walkover otomatis.' : '.')
+        : 'Tim diaktifkan kembali.', 'ok');
+      render();
+    };
+  });
+
+  rows.querySelectorAll('[data-pay]').forEach(b => {
+    b.onclick = async () => {
+      const r = await Store.setPaymentStatus(b.dataset.pay, b.dataset.status);
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast('Status pendaftaran diperbarui.', 'ok');
+      render();
+    };
+  });
+
+  document.getElementById('waAll').onclick = (e) => {
+    e.preventDefault();
+    window.open(App.waGroup(), '_blank');
+  };
+}
+document.getElementById('filterPay').onchange = renderTeams;
+
+/* ===== LUPA PASSWORD (NOTIFIKASI ADMIN) ===== */
+async function renderPassReqs() {
+  const list = await Store.listPassRequests();
+  const pending = list.filter(r => r.status !== 'done').length;
+
+  const fc = document.getElementById('fpCount');
+  const tc = document.getElementById('tabFpCount');
+  fc.textContent = pending; fc.classList.toggle('hidden', !pending);
+  tc.textContent = pending; tc.classList.toggle('hidden', !pending);
+  document.getElementById('fpSummary').textContent = !list.length
+    ? 'Belum ada permintaan'
+    : (pending ? pending + ' menunggu • ' + list.length + ' total' : 'Semua sudah ditangani');
+
+  const box = document.getElementById('fpList');
+  if (!list.length) {
+    box.innerHTML = '<p class="muted">Belum ada permintaan lupa password. Permintaan baru dari halaman login akan muncul di sini.</p>';
+    return;
+  }
+
+  box.innerHTML = list.map(r => {
+    const done = r.status === 'done';
+    const match = USERS.find(u =>
+      u.email === r.username || u.login_id === r.username ||
+      (u.phone && Store.fmtPhonePretty(u.phone) === r.ident) ||
+      u.email === r.ident);
+    let chat = '';
+    if (r.ident_kind === 'phone') {
+      const pw = match && match.password ? match.password : '(password akan dibantu reset oleh admin)';
+      const msg = 'Halo ' + r.username + ', panitia turnamen di sini. Terkait permintaan LUPA PASSWORD Anda — akun ' +
+        r.username + ' password: ' + pw + '. Mohon jangan dibagikan ke siapa pun. Terima kasih.';
+      chat = `<a class="btn btn-green btn-sm" href="${App.waLink(r.ident_value, msg)}" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Chat WA</a>`;
+    }
+    return `
+    <div class="fp-item ${done ? 'is-done' : 'is-pending'}">
+      <div class="fp-meta">
+        <div class="fp-top">
+          <b>${App.esc(r.username)}</b>
+          <span class="badge ${done ? 'badge-blue' : 'badge-gold'}">${done ? 'Selesai' : 'Menunggu'}</span>
+          ${match
+            ? `<span class="badge badge-muted">Akun: ${App.esc(match.full_name || match.email)}</span>`
+            : '<span class="badge badge-red">Akun tidak ditemukan</span>'}
+        </div>
+        <div class="hint">${App.esc(r.ident)} • ${App.fmtDate(r.created_at, true)}</div>
+      </div>
+      <div class="flex" style="gap:8px">
+        ${chat}
+        <button type="button" class="btn ${done ? 'btn-ghost' : 'btn-blue'} btn-sm" data-fptoggle="${r.id}">${done ? 'Buka Lagi' : 'Tandai Selesai'}</button>
+        <button type="button" class="btn btn-red btn-sm" data-fpdel="${r.id}">Hapus</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  box.querySelectorAll('[data-fptoggle]').forEach(b => {
+    b.onclick = async () => {
+      const r = list.find(x => x.id === b.dataset.fptoggle);
+      const st = r && r.status === 'done' ? 'pending' : 'done';
+      const res = await Store.setPassRequestStatus(b.dataset.fptoggle, st);
+      if (res.error) return App.toast(res.error, 'err');
+      App.toast(st === 'done' ? 'Permintaan ditandai selesai.' : 'Permintaan dibuka kembali.', 'ok');
+      renderPassReqs();
+    };
+  });
+  box.querySelectorAll('[data-fpdel]').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('Hapus permintaan lupa password ini?')) return;
+      const res = await Store.deletePassRequest(b.dataset.fpdel);
+      if (res.error) return App.toast(res.error, 'err');
+      App.toast('Permintaan dihapus.', 'ok');
+      renderPassReqs();
+    };
+  });
+}
+
+/* ===== PERTANDINGAN ===== */
+function renderMatches() {
+  const box = document.getElementById('matchList');
+  if (!MATCHES.length) {
+    box.innerHTML = `<div class="panel center" style="padding:34px">
+      <svg class="ico ico-xl" style="color:var(--gold); width:46px; height:46px"><use href="assets/icons.svg#sword"></use></svg>
+      <h3 class="mt-sm">Belum ada bracket</h3>
+      <p class="mt-sm muted">Tekan "Buat / Ulangi Bracket" setelah tim yang disetujui mencukupi (min. 2).</p>
+    </div>`;
+    return;
+  }
+
+  const totalRounds = Math.max(...MATCHES.map(m => m.round_index)) + 1;
+  const roomMap = {}; ROOMS.forEach(r => roomMap[r.match_id] = r);
+  const tName = id => { const t = TEAMS.find(x => x.id === id); return t ? t.team_name : 'TBD'; };
+
+  let html = '';
+  for (let r = 0; r < totalRounds; r++) {
+    const list = MATCHES.filter(m => m.round_index === r).sort((a, b) => a.match_index - b.match_index);
+    html += `<div class="panel">
+      <div class="flex-between mb-sm">
+        <b class="gold" style="font-family:var(--display); font-size:22px; letter-spacing:2px; text-transform:uppercase">${r === totalRounds - 1 ? 'Final' : r === totalRounds - 2 ? 'Semifinal' : 'Babak ' + (r + 1)}</b>
+        <span class="hint" style="font-family:var(--num)">${list.length} pertandingan</span>
+      </div>
+      <div class="grid" style="gap:12px">`;
+
+    list.forEach(m => {
+      const room = roomMap[m.id] || { room_code: '', published: false };
+      const dt = m.scheduled_at ? new Date(m.scheduled_at) : null;
+      const local = dt ? new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
+      const st = m.stats || null;
+      html += `
+      <div style="background:linear-gradient(165deg,rgba(10,15,30,.9),rgba(7,11,22,.95)); border:1px solid rgba(148,172,226,.22); padding:16px; clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)">
+        <div class="flex-between">
+          <b style="font-family:var(--display); font-size:21px; letter-spacing:1.4px; text-transform:uppercase">${App.esc(tName(m.team1_id))} <span class="muted">vs</span> ${App.esc(tName(m.team2_id))}</b>
+          <div class="flex" style="gap:6px">${m.walkover ? '<span class="badge badge-red">Walkover</span>' : ''}${App.matchBadge(m.status)}</div>
+        </div>
+        <div class="form-row mt-sm">
+          <div class="field">
+            <label><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Jadwal (WIB)</label>
+            <input type="datetime-local" data-sch="${m.id}" value="${local}">
+          </div>
+          <div class="field">
+            <label><svg class="ico"><use href="assets/icons.svg#flag"></use></svg> Status</label>
+            <select data-st="${m.id}">
+              <option value="waiting" ${m.status === 'waiting' ? 'selected' : ''}>Menunggu lawan</option>
+              <option value="scheduled" ${m.status === 'scheduled' ? 'selected' : ''}>Terjadwal</option>
+              <option value="live" ${m.status === 'live' ? 'selected' : ''}>BERLANGSUNG</option>
+              <option value="finished" ${m.status === 'finished' ? 'selected' : ''}>Selesai</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row mt-sm">
+          <div class="field"><label>Skor ${App.esc(tName(m.team1_id))}</label>
+            <input type="number" min="0" max="3" data-s1="${m.id}" value="${m.score1 ?? ''}"></div>
+          <div class="field"><label>Skor ${App.esc(tName(m.team2_id))}</label>
+            <input type="number" min="0" max="3" data-s2="${m.id}" value="${m.score2 ?? ''}"></div>
+        </div>
+        <div class="form-row mt-sm">
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg#key"></use></svg> Kode Room Party</label>
+            <input data-room="${m.id}" placeholder="Contoh: ML2026" value="${App.esc(room.room_code || '')}" autocomplete="off">
+            <span class="hint" data-roomhint="${m.id}"></span></div>
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg#eye"></use></svg> Tampil ke kapten</label>
+            <select data-pub="${m.id}">
+              <option value="0" ${!room.published ? 'selected' : ''}>Tersembunyi</option>
+              <option value="1" ${room.published ? 'selected' : ''}>TAMPILKAN di dashboard</option>
+            </select></div>
+        </div>
+        <div class="flex mt-sm" style="justify-content:flex-end; gap:8px">
+          <button class="btn btn-ghost btn-sm" data-stats="${m.id}" aria-expanded="false">
+            <svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Statistik Pemain${st ? ' ✓' : ''}
+          </button>
+          <button class="btn btn-sm" data-save="${m.id}"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan</button>
+        </div>
+        <div class="stats-editor hidden" id="st-${m.id}">
+          <div class="divider"></div>
+          <p class="hint">Isi hasil <b>setiap game (kemenangan)</b> — kill, death, gold per pemain. Data tersimpan otomatis ke papan &amp; bisa diedit bila ada kesalahan input.</p>
+          <div class="form-row">
+            <div class="field"><label><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Durasi Game (MM:SS)</label>
+              <input data-dur="${m.id}" placeholder="12:45" value="${App.esc((st && st.duration) || '')}" autocomplete="off"></div>
+          </div>
+          ${[m.team1_id, m.team2_id].filter(Boolean).map(tid => {
+            const team = TEAMS.find(x => x.id === tid);
+            const members = (team && team.members) || [];
+            return `
+          <div class="eyebrow mt-sm">${App.esc(team ? team.team_name : 'Tim')}</div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Pemain</th><th>Kill</th><th>Death</th><th>Gold</th></tr></thead>
+            <tbody>
+              ${members.map((mm, i) => {
+                const p = (st && (st.players || []).find(x => x.team_id === tid && x.slot === i)) || {};
+                return `<tr>
+                  <td data-label="Pemain"><b>${App.esc(mm.nick)}</b><div class="hint">${App.esc(mm.role || '')}</div></td>
+                  <td data-label="Kill"><input type="number" min="0" max="99" style="width:74px" data-cell="${m.id}|${tid}|${i}|kills" value="${p.kills ?? 0}"></td>
+                  <td data-label="Death"><input type="number" min="0" max="99" style="width:74px" data-cell="${m.id}|${tid}|${i}|deaths" value="${p.deaths ?? 0}"></td>
+                  <td data-label="Gold"><input type="number" min="0" step="100" style="width:104px" data-cell="${m.id}|${tid}|${i}|gold" value="${p.gold ?? 0}"></td>
+                </tr>`;
+              }).join('') || '<tr><td colspan="4" class="muted">Roster tim belum lengkap.</td></tr>'}
+            </tbody>
+          </table></div>`;
+          }).join('')}
+          <div class="flex mt-sm" style="justify-content:flex-end; gap:8px">
+            <button class="btn btn-red btn-sm" data-stclear="${m.id}">Hapus</button>
+            <button class="btn btn-green btn-sm" data-stsave="${m.id}"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Statistik</button>
+          </div>
+        </div>
+      </div>`;
+    });
+    html += '</div></div>';
+  }
+  box.innerHTML = html;
+
+  /* buka/tutup editor statistik */
+  box.querySelectorAll('[data-stats]').forEach(btn => {
+    btn.onclick = () => {
+      const p = document.getElementById('st-' + btn.dataset.stats);
+      const open = p.classList.toggle('hidden') === false;
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+  });
+
+  /* simpan statistik pemain */
+  box.querySelectorAll('[data-stsave]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.stsave;
+      const dur = box.querySelector(`[data-dur="${id}"]`).value.trim();
+      const players = [];
+      box.querySelectorAll(`[data-cell^="${id}|"]`).forEach(inp => {
+        const [mid, tid, slot, key] = inp.dataset.cell.split('|');
+        let p = players.find(x => x.team_id === tid && x.slot === Number(slot));
+        if (!p) { p = { team_id: tid, slot: Number(slot), kills: 0, deaths: 0, gold: 0 }; players.push(p); }
+        p[key] = Math.max(0, Number(inp.value) || 0);
+      });
+      btn.disabled = true;
+      const r = await Store.setMatchStats(id, { duration: dur || '', players });
+      btn.disabled = false;
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast('Statistik pemain tersimpan.', 'ok');
+      render();
+    };
+  });
+
+  /* hapus statistik */
+  box.querySelectorAll('[data-stclear]').forEach(btn => {
+    btn.onclick = async () => {
+      if (!confirm('Hapus statistik pemain pertandingan ini?')) return;
+      const r = await Store.setMatchStats(btn.dataset.stclear, null);
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast('Statistik dihapus.', 'ok');
+      render();
+    };
+  });
+
+  /* --- kode room: diisi -> otomatis TAMPILKAN + indikator status tampil --- */
+  box.querySelectorAll('[data-room]').forEach(inp => {
+    const id = inp.dataset.room;
+    const pubSel = box.querySelector(`[data-pub="${id}"]`);
+    const hint = box.querySelector(`[data-roomhint="${id}"]`);
+    if (!pubSel || !hint) return;
+    const sync = () => {
+      const code = inp.value.trim();
+      const shown = !!code && pubSel.value === '1';
+      hint.innerHTML = !code
+        ? 'Belum ada kode — kapten melihat "Kode room <b>belum dibuka</b>".'
+        : (shown
+            ? '<b style="color:var(--gold)">Kode ini TAMPIL di dashboard kapten.</b>'
+            : '<b style="color:var(--red)">Kode tersimpan, tapi TERSEMBUNYI dari kapten.</b>');
+    };
+    /* mengetik kode = niat menampilkan -> otomatis pilih TAMPILKAN (bisa diubah manual setelahnya) */
+    inp.addEventListener('input', () => {
+      if (inp.value.trim() && pubSel.value === '0') pubSel.value = '1';
+      sync();
+    });
+    inp.addEventListener('change', sync);
+    pubSel.addEventListener('change', sync);
+    sync();
+  });
+
+  box.querySelectorAll('[data-save]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.save;
+      const get = s => box.querySelector(`[${s}="${id}"]`);
+      const s1 = get('data-s1').value, s2 = get('data-s2').value;
+      const sch = get('data-sch').value;
+      const status = get('data-st').value;
+
+      const patch = {
+        score1: s1 === '' ? null : Number(s1),
+        score2: s2 === '' ? null : Number(s2),
+        scheduled_at: sch ? new Date(sch).toISOString() : null,
+        status
+      };
+      btn.disabled = true;
+      const r = await Store.updateMatch(id, patch);
+      const code = get('data-room').value.trim();
+      const pub = get('data-pub').value === '1';
+      const r2 = await Store.setRoom(id, code || null, pub);
+      btn.disabled = false;
+      if (r.error || r2.error) return App.toast((r.error || r2.error), 'err');
+      if (code && !pub) {
+        App.toast('Kode "' + code + '" tersimpan, tapi masih TERSEMBUNYI — pilih "TAMPILKAN di dashboard" agar kapten melihatnya.', 'err');
+      } else if (code && pub) {
+        App.toast('Kode room "' + code + '" tersimpan & TAMPIL di dashboard kapten.', 'ok');
+      } else {
+        App.toast('Pertandingan tersimpan. Papan publik ikut ter-update.', 'ok');
+      }
+      render();
+    };
+  });
+}
+
+document.getElementById('genBracket').onclick = async () => {
+  const verified = TEAMS.filter(t => t.payment_status === 'verified').length;
+  if (verified < 2) return App.toast('Minimal 2 tim yang sudah disetujui.', 'err');
+  if (MATCHES.length && !confirm('Bracket lama akan DIGANTI.\n\nSemua jadwal, skor, statistik, dan KODE ROOM yang sudah diisi akan dihapus. Isi kode room setelah bracket baru jadi.\n\nLanjutkan?')) return;
+  const r = await Store.createBracket();
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Bracket dibuat: ' + r.count + ' pertandingan.', 'ok');
+  render();
+};
+
+/* ===== VOTING ===== */
+async function renderVoting() {
+  const [dO, dR, tO, tR] = await Promise.all([
+    Store.listVoteOptions('date'), Store.voteCounts('date'),
+    Store.listVoteOptions('time'), Store.voteCounts('time')
+  ]);
+  const box = document.getElementById('voteResult');
+  const section = (title, ico, opts, res) => {
+    const total = res.total || 0;
+    const body = opts.length ? opts.map(o => {
+      const c = res.counts[o.id] || 0;
+      const pct = total ? Math.round(c / total * 100) : 0;
+      return `<div class="vote-option" style="cursor:default">
+        <div class="vote-bar" style="width:${pct}%"></div>
+        <div class="v-label">${App.esc(o.label)}<div class="hint">${pct}%</div></div>
+        <div class="v-count">${c}</div>
+      </div>`;
+    }).join('') + `<p class="hint">Total suara: <b>${total}</b>${total ? ' • Terbanyak: ' + App.esc(opts.slice().sort((a, b) => (res.counts[b.id] || 0) - (res.counts[a.id] || 0))[0].label) : ''}</p>`
+      : '<p class="hint">Belum ada opsi.</p>';
+    return `<div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#${ico}"></use></svg> ${title}</div>${body}`;
+  };
+  box.innerHTML = section('Voting Tanggal', 'calendar', dO, dR) +
+    '<div class="divider"></div>' +
+    section('Voting Jam Pelaksanaan', 'clock', tO, tR);
+
+  const opts = dO.concat(tO);
+  const ol = document.getElementById('voteOptList');
+  ol.innerHTML = opts.length ? opts.map(o =>
+    `<div class="flex-between" style="background:rgba(7,11,22,.9); border:1px solid rgba(148,172,226,.22); padding:10px 13px">
+       <span class="small"><span class="badge badge-muted" style="padding:1px 7px; margin-right:7px">${(o.type === 'time' ? 'Jam' : 'Tanggal')}</span>${App.esc(o.label)}</span>
+       <button class="btn btn-red btn-sm" data-delopt="${o.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+     </div>`).join('') : '<p class="hint">Belum ada opsi.</p>';
+  ol.querySelectorAll('[data-delopt]').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('Hapus opsi beserta suaranya?')) return;
+      const r = await Store.deleteVoteOption(b.dataset.delopt);
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast('Opsi dihapus.', 'ok');
+      render();
+    };
+  });
+}
+
+document.getElementById('voteOptForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const type = document.getElementById('voType').value;
+  const r = await Store.addVoteOption(
+    document.getElementById('voLabel').value.trim(),
+    document.getElementById('voDate').value,
+    type
+  );
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast(type === 'time' ? 'Opsi jam pelaksanaan ditambahkan.' : 'Opsi tanggal ditambahkan.', 'ok');
+  e.target.reset();
+  document.getElementById('voType').dispatchEvent(new Event('change'));
+  render();
+};
+document.getElementById('voType').onchange = (e) => {
+  document.getElementById('voDateWrap').classList.toggle('hidden', e.target.value === 'time');
+};
+document.getElementById('voType').dispatchEvent(new Event('change'));
+
+/* ===== IDENTITAS VOTER / BLACKLIST ===== */
+async function renderVoters() {
+  const voters = await Store.listVoters();
+  const box = document.getElementById('voterList');
+  document.getElementById('voterCount').textContent = voters.length + ' identitas';
+  if (!voters.length) { box.innerHTML = '<p class="muted">Belum ada suara masuk.</p>'; return; }
+  box.innerHTML = voters.map(v => `
+    <div style="background:rgba(7,11,22,.9); border:1px solid ${v.blocked ? 'rgba(255,107,107,.45)' : 'rgba(148,172,226,.22)'}; padding:11px 13px">
+      <div class="flex-between">
+        <div>
+          <b class="small">${App.esc(v.key)}</b>
+          <div class="hint">${v.count} suara${Object.keys(v.types).length > 1 ? ' (tanggal + jam)' : ''} • terakhir ${App.fmtDate(v.last, false)}</div>
+          ${v.fp ? '<div class="hint" style="font-family:var(--num); font-size:11.5px">fp: ' + App.esc(String(v.fp).slice(0, 40)) + '</div>' : ''}
+        </div>
+        <div class="flex" style="gap:6px">
+          ${v.blocked ? '<span class="badge badge-red">DIBLOKIR</span>' : ''}
+          <button class="btn ${v.blocked ? 'btn-green' : 'btn-red'} btn-sm" data-block="${v.fp ? 'fp' : 'key'}" data-val="${App.esc(v.fp || v.key)}">
+            <svg class="ico"><use href="assets/icons.svg#${v.blocked ? 'check' : 'lock'}"></use></svg>
+            ${v.blocked ? 'Buka' : 'Blokir'}
+          </button>
+        </div>
+      </div>
+    </div>`).join('');
+  box.querySelectorAll('[data-block]').forEach(b => b.onclick = async () => {
+    const isBlocked = b.closest('div').parentElement.innerText.includes('DIBLOKIR');
+    if (!isBlocked && !confirm('Blokir identitas ini?\n\nMereka tidak akan bisa voting lagi (identitas & device).')) return;
+    const r = await Store.setVoterBlock(b.dataset.block, b.dataset.val, !isBlocked);
+    if (r.error) return App.toast(r.error, 'err');
+    App.toast(isBlocked ? 'Blokir dibuka.' : 'Identitas diblokir dari voting.', 'ok');
+    render();
+  });
+}
+
+/* ===== PENGUMUMAN ===== */
+async function renderAnnouncements() {
+  const list = await Store.listAnnouncements();
+  const box = document.getElementById('annList');
+  if (!list.length) { box.innerHTML = '<p class="muted">Belum ada pengumuman.</p>'; return; }
+  box.innerHTML = list.map(a => `
+    <div class="announce-item">
+      <div class="flex-between">
+        <h4 style="font-size:20px">${a.is_champion ? '🏆 ' : ''}${App.esc(a.title)}</h4>
+        <button class="btn btn-red btn-sm" data-del="${a.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+      </div>
+      <p>${App.esc(a.body)}</p>
+      <time>${App.fmtDate(a.created_at)}</time>
+    </div>`).join('');
+  box.querySelectorAll('[data-del]').forEach(b => {
+    b.onclick = async () => {
+      if (!confirm('Hapus pengumuman ini?')) return;
+      await Store.deleteAnnouncement(b.dataset.del);
+      App.toast('Pengumuman dihapus.', 'ok');
+      render();
+    };
+  });
+}
+
+document.getElementById('annForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const r = await Store.addAnnouncement({
+    title: document.getElementById('annTitle').value.trim(),
+    body: document.getElementById('annBody').value.trim(),
+    is_champion: document.getElementById('annChamp').checked
+  });
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Pengumuman terbit!', 'ok');
+  e.target.reset();
+  render();
+};
+
+/* ===== EXPORT EXCEL ===== */
+document.querySelectorAll('[data-export]').forEach(btn => {
+  btn.onclick = async () => {
+    if (!window.XLSX) return App.toast('Komponen Excel belum siap.', 'err');
+    const kind = btn.dataset.export;
+    const wb = XLSX.utils.book_new();
+
+    if (kind === 'teams' || kind === 'all') {
+      const rows = TEAMS.map(t => ({
+        Tim: t.team_name, Kapten: t.captain_name, WA: t.captain_phone,
+        Anggota: t.members.map(m => `${m.nick} (${m.mlid})`).join('; '),
+        Status_Pendaftaran: t.payment_status, Catatan: t.payment_note || '',
+        Terdaftar: App.fmtDate(t.created_at)
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Tim');
+    }
+    if (kind === 'matches' || kind === 'all') {
+      const tName = id => { const t = TEAMS.find(x => x.id === id); return t ? t.team_name : ''; };
+      const topKiller = m => {
+        if (!m.stats || !m.stats.players || !m.stats.players.length) return '';
+        const p = m.stats.players.slice().sort((a, b) => (b.kills || 0) - (a.kills || 0) || (b.gold || 0) - (a.gold || 0))[0];
+        if (!p) return '';
+        const team = TEAMS.find(x => x.id === p.team_id);
+        const mem = team && team.members && team.members[p.slot];
+        return (mem ? mem.nick : 'Pemain') + ' (' + (p.kills || 0) + ' kill)';
+      };
+      const rows = MATCHES.map(m => ({
+        Babak: m.round_index + 1, Pertandingan: m.match_index + 1,
+        Tim_1: tName(m.team1_id), Tim_2: tName(m.team2_id),
+        Skor_1: m.score1 ?? '', Skor_2: m.score2 ?? '',
+        Pemenang: tName(m.winner_id), Jadwal: m.scheduled_at ? App.fmtDate(m.scheduled_at) : '',
+        Status: m.status,
+        Durasi: (m.stats && m.stats.duration) || '',
+        Kill_Terbanyak: topKiller(m)
+      }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Pertandingan');
+    }
+    if (kind === 'all') {
+      /* agregat statistik pemain lintas pertandingan */
+      const agg = {};
+      MATCHES.forEach(m => {
+        if (!m.stats || !m.stats.players) return;
+        m.stats.players.forEach(p => {
+          const key = p.team_id + '|' + p.slot;
+          const team = TEAMS.find(x => x.id === p.team_id);
+          const mem = team && team.members && team.members[p.slot];
+          if (!agg[key]) agg[key] = { Tim: team ? team.team_name : '', Pemain: mem ? mem.nick : 'Pemain ' + (p.slot + 1), Kill: 0, Death: 0, Gold: 0, Game: 0 };
+          agg[key].Kill += p.kills || 0;
+          agg[key].Death += p.deaths || 0;
+          agg[key].Gold += p.gold || 0;
+          agg[key].Game += 1;
+        });
+      });
+      const rows = Object.values(agg).sort((a, b) => b.Kill - a.Kill || b.Gold - a.Gold);
+      if (rows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Statistik Pemain');
+    }
+    if (kind === 'votes' || kind === 'all') {
+      const opts = await Store.listVoteOptions();
+      const res = await Store.voteCounts();
+      const rows = opts.map(o => ({ Tanggal: o.label, Tanggal_ISO: o.vote_date, Suara: res.counts[o.id] || 0 }));
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), 'Voting');
+    }
+
+    if (!wb.SheetNames.length) return App.toast('Tidak ada data untuk diekspor.', 'err');
+    XLSX.writeFile(wb, 'fun-turnamen-mobile-legends.xlsx');
+    App.toast('File Excel tersimpan.', 'ok');
+  };
+});
+
+/* ===== RESET DEMO ===== */
+document.getElementById('resetDemo').onclick = () => {
+  if (Store.mode !== 'demo') return App.toast('Hanya berlaku di mode demo.', 'err');
+  if (!confirm('Kembalikan semua data ke contoh awal?')) return;
+  Store.resetDemo();
+  App.toast('Data demo direset.', 'ok');
+  setTimeout(() => render(), 300);
+};
+
+/* ===== INIT ===== */
+(async () => {
+  const auth = await App.requireAdmin();
+  if (!auth) return;
+  ME = auth;
+  render();
+  Store.onStoreChange(render);
+  /* notifikasi awal: permintaan lupa password yang masih menunggu */
+  try {
+    const reqs = await Store.listPassRequests();
+    const p = reqs.filter(r => r.status !== 'done').length;
+    if (p) App.toast(p + ' permintaan lupa password menunggu penanganan.');
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>

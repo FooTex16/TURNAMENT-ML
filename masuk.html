@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masuk Akun • Fun Turnamen Mobile Legends</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body class="page-form">
+
+<div class="bg-scene" aria-hidden="true">
+  <div class="lay glow-a"></div>
+  <div class="portal"></div>
+  <div class="fog"></div>
+  <div class="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<div id="loader">
+  <div class="loader-emblem">
+    <div class="loader-hex"><span>ML</span></div>
+    <div class="loader-title">Access</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
+      <span><b>Turnamen ML</b><small>Fun Tournament</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <div class="nav-links" id="navLinks"></div>
+  </div>
+</nav>
+
+<main>
+<section class="section">
+  <div class="container" style="max-width:480px">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Player Access</span>
+      <h2 class="section-title" style="font-size:clamp(28px,5vw,40px)">Masuk Akun</h2>
+    </div>
+
+    <div class="panel" data-reveal="scale">
+      <div class="tabs" style="margin-bottom:20px">
+        <button class="tab active" id="tabLogin"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Masuk</button>
+        <button class="tab" id="tabReg"><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Buat Akun</button>
+      </div>
+
+      <!-- LOGIN -->
+      <form class="form" id="loginForm">
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg#mail"></use></svg> Email atau No. WA (WhatsApp)</label>
+          <input type="text" id="loginEmail" placeholder="email@anda.com atau 0812xxxxxxxx" autocomplete="username" inputmode="email" spellcheck="false" required>
+          <span class="hint">Gunakan email atau nomor WhatsApp yang sama saat Anda mendaftar.</span>
+        </div>
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Password</label>
+          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" required>
+        </div>
+        <button class="btn btn-block" type="submit">
+          <svg class="ico"><use href="assets/icons.svg#external"></use></svg> Masuk
+        </button>
+        <button class="btn btn-ghost btn-block" type="button" id="forgotBtn">
+          <svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lupa Password?
+        </button>
+        <p class="hint center">Akun dibuat oleh kapten saat pendaftaran tim.</p>
+      </form>
+
+      <!-- LUPA PASSWORD: permintaan langsung ke notifikasi admin -->
+      <div class="form hidden" id="forgotBox">
+        <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lupa Password</div>
+        <p class="hint" style="margin-top:-4px">
+          Isi <b>username ketua</b> (email / no. WA untuk login) — <b>nama kapten akan tampil</b> saat diketik.
+          Lalu isi <b>email atau nomor telepon</b> yang <b>sama persis dengan pendaftaran sebelumnya</b>.
+          Permintaan langsung masuk ke <b>notifikasi admin</b> — admin akan segera mengatasinya.
+        </p>
+        <form class="form" id="forgotForm" style="gap:14px">
+          <div class="field">
+            <label><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Username Ketua</label>
+            <input id="fpUser" placeholder="kapten@turnamen.id atau 0812xxxxxxxx" autocomplete="username" spellcheck="false" required>
+            <span class="hint" id="fpWho" hidden></span>
+          </div>
+          <div class="field">
+            <label><svg class="ico"><use href="assets/icons.svg#mail"></use></svg> Email atau No. Telepon</label>
+            <input type="text" id="fpIdent" placeholder="email@anda.com atau 0812xxxxxxxx" inputmode="email" spellcheck="false" required>
+            <span class="hint">Dipakai admin untuk menghubungi Anda kembali.</span>
+          </div>
+          <button class="btn btn-block" type="submit">
+            <svg class="ico"><use href="assets/icons.svg#bell"></use></svg> Kirim Permintaan ke Admin
+          </button>
+          <button class="btn btn-ghost btn-block" type="button" id="fpBack">← Kembali ke Login</button>
+        </form>
+
+        <div class="hidden center" id="fpDone" style="padding:6px 2px 2px">
+          <div class="icon-wrap" style="width:66px;height:66px;margin:6px auto 14px;display:grid;place-items:center;color:var(--green,#39d98a);background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
+            <svg class="ico ico-xl"><use href="assets/icons.svg#check"></use></svg>
+          </div>
+          <h3>Permintaan Terkirim</h3>
+          <p class="mt-sm muted">Admin menerima notifikasi dan akan segera menindaklanjuti. Sementara itu, chat langsung admin via WhatsApp agar lebih cepat ditangani.</p>
+          <a class="btn btn-green btn-block mt" id="fpWa" target="_blank" rel="noopener">
+            <svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Chat Admin via WhatsApp
+          </a>
+          <p class="hint center mt-sm" id="fpWaInfo"></p>
+          <button class="btn btn-ghost btn-block mt-sm" type="button" id="fpBack2">← Kembali ke Login</button>
+        </div>
+      </div>
+
+      <!-- REGISTER -->
+      <form class="form hidden" id="regForm">
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Nama Lengkap Kapten</label>
+          <input id="regName" placeholder="Nama lengkap" required maxlength="40" autocomplete="name" autocapitalize="words">
+        </div>
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg#mail"></use></svg> Email atau No. WA (WhatsApp)</label>
+          <input type="text" id="regEmail" placeholder="email@anda.com atau 0812xxxxxxxx" autocomplete="username" inputmode="email" spellcheck="false" required>
+          <span class="hint">Pilih salah satu — nomor WA dipakai untuk login &amp; verifikasi peserta.</span>
+        </div>
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Password</label>
+          <input type="password" id="regPass" placeholder="Minimal 6 karakter" autocomplete="new-password" required minlength="6">
+        </div>
+        <button class="btn btn-block" type="submit">
+          <svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Buat Akun &amp; Lanjut Daftar
+        </button>
+        <p class="hint center">Setelah akun jadi, Anda diarahkan ke formulir pendaftaran tim.</p>
+      </form>
+
+      <div class="divider"></div>
+      <div class="hint center" id="demoHint"></div>
+    </div>
+
+    <p class="center mt small">
+      <a href="index.html" class="muted">← Kembali ke beranda</a>
+    </p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div>© <span id="year"></span> <b class="gold">Fun Turnamen Mobile Legends</b></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/motion.js?v=3"></script>
+<script src="js/app.js?v=6"></script>
+<script>
+App.boot('masuk.html');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const next = new URLSearchParams(location.search).get('next') || 'dashboard.html';
+
+const tabLogin = document.getElementById('tabLogin');
+const tabReg = document.getElementById('tabReg');
+const loginForm = document.getElementById('loginForm');
+const regForm = document.getElementById('regForm');
+const forgotBox = document.getElementById('forgotBox');
+
+function showLogin() {
+  loginForm.classList.remove('hidden'); regForm.classList.add('hidden');
+  forgotBox.classList.add('hidden');
+}
+function showReg() {
+  regForm.classList.remove('hidden'); loginForm.classList.add('hidden');
+  forgotBox.classList.add('hidden');
+}
+function showForgot() {
+  forgotBox.classList.remove('hidden');
+  loginForm.classList.add('hidden'); regForm.classList.add('hidden');
+  tabLogin.classList.add('active'); tabReg.classList.remove('active');
+  /* reset state percobaan sebelumnya */
+  document.getElementById('forgotForm').classList.remove('hidden');
+  document.getElementById('fpDone').classList.add('hidden');
+  document.getElementById('fpWho').hidden = true;
+  setTimeout(() => { const el = document.getElementById('fpUser'); if (el) el.focus(); }, 60);
+}
+
+tabLogin.onclick = () => { tabLogin.classList.add('active'); tabReg.classList.remove('active'); showLogin(); };
+tabReg.onclick = () => { tabReg.classList.add('active'); tabLogin.classList.remove('active'); showReg(); };
+document.getElementById('forgotBtn').onclick = showForgot;
+document.getElementById('fpBack').onclick = showLogin;
+document.getElementById('fpBack2').onclick = showLogin;
+
+/* --- LUPA PASSWORD: saat username ketua diketik, tampilkan nama kapten yang tersedia --- */
+const fpUserEl = document.getElementById('fpUser');
+const fpWho = document.getElementById('fpWho');
+let fpTimer = 0;
+
+async function fpLookup() {
+  const v = fpUserEl.value.trim();
+  if (v.length < 3) { fpWho.hidden = true; return null; }
+  let res = null;
+  try { res = await Store.findCaptain(v); } catch (err) { res = { found: false }; }
+  if (res && res.found) {
+    fpWho.hidden = false;
+    fpWho.className = 'hint hint-ok';
+    fpWho.innerHTML = 'Nama kapten: <b>' + App.esc(res.name) + '</b> — lanjutkan dengan email / no. WA yang <b>sama persis</b> dengan pendaftaran.';
+  } else if (Store.normalizeIdent(v).kind) {
+    /* hanya memberi peringatan bila input sudah tampak seperti email / no. WA yang lengkap */
+    fpWho.hidden = false;
+    fpWho.className = 'hint hint-err';
+    fpWho.textContent = 'Username ketua tidak ditemukan — periksa kembali.';
+  } else {
+    fpWho.hidden = true;
+  }
+  return res;
+}
+fpUserEl.addEventListener('input', () => {
+  clearTimeout(fpTimer);
+  fpTimer = setTimeout(fpLookup, 260);
+});
+
+if (Store.mode === 'demo') {
+  document.getElementById('demoHint').innerHTML =
+    'MODE DEMO — akun contoh: <b>admin@turnamen.id / admin123</b> (admin) dan <b>kapten@turnamen.id / kapten123</b> (kapten). Login juga bisa memakai <b>email ATAU nomor WhatsApp</b>.';
+}
+
+/* email atau nomor WA: validasi ringan + keyboard angka saat mengetik nomor */
+function checkIdent(input) {
+  const r = Store.normalizeIdent(input.value);
+  if (!r.kind) {
+    App.toast('Isi dengan email yang valid ATAU nomor WhatsApp (contoh: 081234567890 / 628123456789).', 'err');
+    input.focus();
+    return null;
+  }
+  return r;
+}
+['loginEmail', 'regEmail'].forEach(id => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.addEventListener('input', () => {
+    el.inputmode = /^[+\d]/.test(el.value.trim()) ? 'tel' : 'email';
+  });
+});
+
+loginForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const idInput = document.getElementById('loginEmail');
+  if (!checkIdent(idInput)) return;
+  const r = await Store.auth.signIn({
+    email: idInput.value,
+    password: document.getElementById('loginPass').value
+  });
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Selamat datang!', 'ok');
+  setTimeout(() => location.href = next, 800);
+};
+
+regForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const idInput = document.getElementById('regEmail');
+  const ident = checkIdent(idInput);
+  if (!ident) return;
+  const r = await Store.auth.signUp({
+    email: idInput.value,
+    password: document.getElementById('regPass').value,
+    fullName: document.getElementById('regName').value
+  });
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast('Akun dibuat! Silakan lengkapi data tim.', 'ok');
+  setTimeout(() => location.href = 'daftar.html', 900);
+};
+
+/* --- LUPA PASSWORD: verifikasi dulu, lalu kirim permintaan ke notifikasi admin --- */
+document.getElementById('forgotForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const user = document.getElementById('fpUser').value.trim();
+  const identRaw = document.getElementById('fpIdent').value.trim();
+  if (!user) return App.toast('Isi username ketua terlebih dahulu.', 'err');
+  if (!Store.normalizeIdent(identRaw).kind) {
+    return App.toast('Email / no. telepon tidak valid — contoh: email@anda.com atau 0812xxxxxxxx.', 'err');
+  }
+
+  /* syarat: username harus terdaftar (nama kapten tampil) & ident harus sama persis */
+  const who = await fpLookup();
+  if (!who || !who.found) {
+    document.getElementById('fpUser').focus();
+    return App.toast('Username ketua tidak ditemukan — Nama / Email / No. WhatsApp salah, coba ulang kembali.', 'err');
+  }
+
+  const r = await Store.addPassRequest({ username: user, ident: identRaw });
+  if (r.error) {
+    const f = document.getElementById('fpIdent');
+    f.value = ''; f.focus();
+    return App.toast(r.error, 'err');
+  }
+
+  /* nomor WA admin: diatur di panel admin (No. WA Panitia pada event) — fallback ke config */
+  const CFG2 = window.APP_CONFIG;
+  let wa = CFG2.WA_ADMIN;
+  try {
+    const ev = await Store.getActiveEvent();
+    if (ev && ev.wa_panitia) wa = ev.wa_panitia;
+  } catch (err) {}
+  const waDisp = Store.normalizeIdent(wa).kind === 'phone' ? Store.fmtPhonePretty(wa) : wa;
+  const msg = 'Halo Panitia, saya LUPA PASSWORD akun turnamen.\n\n' +
+    'Username ketua: ' + user + '\n' +
+    'Email / No. WA: ' + r.request.ident + '\n\n' +
+    'Mohon dibantu reset password. Terima kasih.';
+  document.getElementById('fpWa').href = App.waLink(wa, msg);
+  document.getElementById('fpWaInfo').textContent = 'Chat langsung ke ' + waDisp + ' — nomor panitia yang diatur di panel admin.';
+  document.getElementById('forgotForm').classList.add('hidden');
+  document.getElementById('fpDone').classList.remove('hidden');
+  App.toast(r.dup
+    ? 'Permintaan sebelumnya masih diproses — link WhatsApp disiapkan kembali.'
+    : 'Permintaan lupa password terkirim ke admin!', 'ok');
+};
+
+/* jika sudah masuk, langsung ke next */
+Store.auth.getSession().then(({ user }) => { if (user) location.href = next; });
+</script>
+</body>
+</html>

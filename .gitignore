@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Vercel (dibuat oleh `vercel link`, tidak perlu ikut ter-commit)
+.vercel/
+
+# Env / kunci rahasia
+.env
+.env.*
+*.env
+
+# Log & file sistem
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/

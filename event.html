@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pilih Event • Turnamen Mobile Legends</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body class="page-event">
+
+<div class="bg-scene" aria-hidden="true">
+  <div class="lay glow-a"></div>
+  <div class="spot"></div>
+  <div class="fog"></div>
+  <div class="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<div id="loader">
+  <div class="loader-emblem">
+    <div class="loader-hex"><span>ML</span></div>
+    <div class="loader-title">Events</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
+      <span><b>Turnamen ML</b><small>Pilih Event</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <div class="nav-links" id="navLinks"></div>
+  </div>
+</nav>
+
+<main>
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Event Center</span>
+      <h1 class="section-title"><span class="orn">◆</span>Pilih Turnamen<span class="orn">◆</span></h1>
+      <p class="section-sub">
+        Setiap seri turnamen punya <b class="gold">kartu event</b> sendiri — jadwal, deskripsi, dan status
+        pendaftaran. Pilih satu event untuk membuka <b>voting, papan pertandingan, dan pengumuman</b> miliknya.
+      </p>
+    </div>
+
+    <div class="grid grid-2" id="eventGrid" data-reveal-group>
+      <p class="muted">Memuat event…</p>
+    </div>
+
+    <div class="panel mt" data-reveal>
+      <div class="flex" style="gap:14px; align-items:flex-start">
+        <svg class="ico ico-lg" style="color:var(--blue); margin-top:4px"><use href="assets/icons.svg#chart"></use></svg>
+        <div>
+          <h3>Cara Kerja Pilihan Event</h3>
+          <p class="mt-sm">
+            <b class="gold">Event DIBUKA</b> — pendaftaran tim, voting tanggal &amp; jam, bracket, dan pengumuman aktif.<br>
+            <b>DITUTUP</b> — hanya bisa <b>dilihat sebagai pengunjung</b> (hasil voting, papan pertandingan, pengumuman);
+            pendaftaran tim dinonaktifkan.
+          </p>
+          <p class="hint mt-sm">Panitia mengatur status &amp; jadwal event dari panel admin (tab Event).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-links">
+      <a href="index.html">Beranda</a><a href="voting.html">Voting</a>
+      <a href="bracket.html">Papan</a><a href="pengumuman.html">Pengumuman</a>
+    </div>
+    <div>© <span id="year"></span> <b class="gold">Turnamen Mobile Legends</b></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/motion.js?v=3"></script>
+<script src="js/app.js?v=6"></script>
+<script>
+App.boot('event.html');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+async function loadEvents() {
+  const [events, active] = await Promise.all([Store.listEvents(), Store.getActiveEvent()]);
+  const grid = document.getElementById('eventGrid');
+  if (!events.length) {
+    grid.innerHTML = '<div class="panel center" style="padding:36px"><h3>Belum ada event</h3><p class="mt-sm muted">Panitia akan menambahkannya.</p></div>';
+    return;
+  }
+  grid.innerHTML = events.map(ev => {
+    const isActive = active && ev.id === active.id;
+    const open = ev.status === 'open';
+    return `
+    <div class="panel event-card ${isActive ? 'is-active' : ''} ${open ? '' : 'is-closed'}" data-reveal="scale">
+      <div class="flex-between">
+        <span class="badge ${open ? 'badge-green' : 'badge-red'}">
+          <svg class="ico"><use href="assets/icons.svg#${open ? 'check' : 'lock'}"></use></svg>
+          ${open ? 'PENDAFTARAN DIBUKA' : 'DITUTUP'}
+        </span>
+        ${isActive ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#crown"></use></svg> EVENT AKTIF</span>' : ''}
+      </div>
+      <h3 class="ev-name">${App.esc(ev.name)}</h3>
+      <div class="ev-date"><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> ${App.fmtDate(ev.schedule)}</div>
+      <p class="muted small ev-desc">${App.esc(ev.description || 'Deskripsi menyusul.')}</p>
+      <div class="flex ev-actions">
+        <button class="btn ${isActive ? 'btn-ghost' : ''}" data-pick="${ev.id}">
+          <svg class="ico"><use href="assets/icons.svg#${isActive ? 'external' : 'spark'}"></use></svg>
+          ${isActive ? 'Lihat Turnamen' : 'Pilih Event Ini'}
+        </button>
+        ${open ? `<a class="btn btn-green" href="daftar.html" data-daftar="${ev.id}"><svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Daftar Tim</a>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  grid.querySelectorAll('[data-pick]').forEach(b => {
+    b.onclick = async () => {
+      const id = b.dataset.pick;
+      if (active && active.id === id) { location.href = 'index.html'; return; }
+      b.disabled = true;
+      const r = await Store.setActiveEvent(id);
+      b.disabled = false;
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast('Event "' + (r.event ? r.event.name : '') + '" dipilih — semua halaman menampilkan event ini.', 'ok');
+      setTimeout(() => location.href = 'index.html', 700);
+    };
+  });
+  grid.querySelectorAll('[data-daftar]').forEach(a => {
+    a.onclick = async (e) => {
+      const id = a.dataset.daftar;
+      if (active && active.id === id) return;   /* sudah aktif, lanjut ke form */
+      e.preventDefault();
+      const r = await Store.setActiveEvent(id);
+      if (r.error) return App.toast(r.error, 'err');
+      location.href = 'daftar.html';
+    };
+  });
+}
+loadEvents();
+Store.onStoreChange(loadEvents);
+</script>
+</body>
+</html>

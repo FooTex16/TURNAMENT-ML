@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Papan Pertandingan • Fun Turnamen Mobile Legends</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body class="page-bracket">
+
+<div class="bg-scene" aria-hidden="true">
+  <div class="lay glow-a"></div>
+  <div class="spot"></div>
+  <div class="rings"></div>
+  <div class="fog"></div>
+  <div class="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<div id="loader">
+  <div class="loader-emblem">
+    <div class="loader-hex"><span>ML</span></div>
+    <div class="loader-title">Arena</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
+      <span><b>Turnamen ML</b><small>Championship Arena</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <div class="nav-links" id="navLinks"></div>
+  </div>
+</nav>
+
+<main>
+<!-- CHAMPION (muncul setelah final selesai) -->
+<section class="section" id="championSection" style="display:none; padding-bottom:0">
+  <div class="container">
+    <div class="champion" id="championBox"></div>
+    <div class="center mt">
+      <button class="btn btn-ghost btn-sm" id="dlChampion"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Unduh Banner Juara</button>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Championship Arena</span>
+      <h1 class="section-title"><span class="orn">◆</span>Papan Pertandingan<span class="orn">◆</span></h1>
+      <p class="section-sub">Real-time — memperbarui sendiri saat admin menginput hasil.</p>
+    </div>
+
+    <div class="flex-between mb" data-reveal>
+      <span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> <span id="matchCountMemuat">—</span></span>
+      <div class="flex">
+        <a href="pengumuman.html" class="btn btn-ghost btn-sm"><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Pengumuman</a>
+        <button class="btn btn-blue btn-sm" id="dlBracket"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Unduh PNG</button>
+      </div>
+    </div>
+
+    <!-- BRACKET -->
+    <div class="panel" id="captureArea" data-reveal="scale" style="padding:28px 18px">
+      <div class="section-head" style="margin-bottom:8px">
+        <span class="eyebrow">Road To Final</span>
+        <h2 class="section-title" style="font-size:clamp(22px,3.6vw,32px)">Jalur Menuju Titik Final</h2>
+        <p class="section-sub">
+          <span class="hint-d">Geser ke samping untuk melihat babak berikutnya →</span>
+          <span class="hint-m">Ketuk tab babak atau geser layar untuk berpindah jalur.</span>
+          <span class="hint-g">Peta bisa digeser — tahan lalu seret layar untuk menjelajah jalur tim.</span>
+        </p>
+      </div>
+
+      <!-- MODE TAMPILAN: DAFTAR (list) / PETA JALUR (graph) -->
+      <div class="rtf-modes" id="rtfModes" role="tablist" aria-label="Mode tampilan Road To Final">
+        <button type="button" class="rmode active" data-mode="list" role="tab" aria-selected="true">
+          <svg class="ico"><use href="assets/icons.svg#list"></use></svg> Daftar
+        </button>
+        <button type="button" class="rmode" data-mode="graph" role="tab" aria-selected="false">
+          <svg class="ico"><use href="assets/icons.svg#map"></use></svg> Peta Jalur
+        </button>
+      </div>
+
+      <div class="round-tabs" id="roundTabs" role="tablist" aria-label="Pilih babak"></div>
+      <div class="bracket-scroll">
+        <div class="bracket" id="bracket">
+          <p class="muted">Belum ada bracket. Admin akan membuatnya setelah pendaftaran ditutup.</p>
+        </div>
+      </div>
+
+      <!-- MODE PETA: dunia besar yang bisa digeser (seret) + zoom -->
+      <div class="graph-wrap" id="graphWrap">
+        <div class="graph-view" id="graphView" tabindex="0" role="application"
+             aria-label="Peta jalur menuju final — seret untuk menggeser peta, atau gunakan tombol panah">
+          <div class="graph-world" id="graphWorld">
+            <p class="muted">Belum ada bracket. Admin akan membuatnya setelah pendaftaran ditutup.</p>
+          </div>
+        </div>
+        <div class="graph-bar">
+          <span class="hint"><svg class="ico"><use href="assets/icons.svg#map"></use></svg> Seret peta untuk menjelajah • tekan + / − untuk zoom</span>
+          <span class="graph-zoom">
+            <button type="button" class="gbtn" id="gMinus" aria-label="Perkecil tampilan">−</button>
+            <button type="button" class="gbtn" id="gPlus" aria-label="Perbesar tampilan">+</button>
+            <button type="button" class="gbtn gbtn-wide" id="gFit"><svg class="ico"><use href="assets/icons.svg#target"></use></svg> Fit</button>
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STATISTIK BABAK (aktif mengikuti tab babak yang ditekan) -->
+    <div class="panel mt" id="roundStats" data-reveal>
+      <div class="flex-between mb-sm">
+        <b class="gold" style="font-family:var(--display); font-size:22px; letter-spacing:2px; text-transform:uppercase" id="rsTitle">Statistik Babak</b>
+        <span class="hint" id="rsSub">—</span>
+      </div>
+      <div class="stat-grid" id="rsStats"></div>
+      <div id="rsDetail"></div>
+    </div>
+
+    <!-- KLASEMEN -->
+    <div class="mt" data-reveal>
+      <div class="section-head" style="text-align:left; margin-bottom:18px">
+        <span class="eyebrow">Standings</span>
+        <h2 class="section-title" style="font-size:clamp(24px,4vw,34px)">Klasemen Sementara</h2>
+        <p class="section-sub" style="margin-top:4px">Menang = 3 poin • Main = pertandingan selesai</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:56px">#</th><th>Tim</th><th>Main</th><th>Menang</th><th>Kalah</th><th>Poin</th></tr>
+          </thead>
+          <tbody id="standings"><tr><td colspan="6" class="muted">Memuat…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TOP PEMAIN / MVP -->
+    <div class="mt" data-reveal>
+      <div class="section-head" style="text-align:left; margin-bottom:18px">
+        <span class="eyebrow">Player Performance</span>
+        <h2 class="section-title" style="font-size:clamp(24px,4vw,34px)">Top Pemain &amp; MVP</h2>
+        <p class="section-sub" style="margin-top:4px">Dihitung otomatis dari statistik yang diinput panitia — kill terbanyak, lalu gold sebagai penentu.</p>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th style="width:56px">#</th><th>Pemain</th><th>Tim</th><th>Kill</th><th>Death</th><th>Gold</th><th>Game</th></tr>
+          </thead>
+          <tbody id="leaderboard"><tr><td colspan="7" class="muted">Belum ada statistik diinput.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PENGUMUMAN -->
+    <div class="mt" data-reveal>
+      <div class="section-head" style="text-align:left; margin-bottom:18px">
+        <span class="eyebrow">War Bulletin</span>
+        <h2 class="section-title" style="font-size:clamp(24px,4vw,34px)">Pengumuman</h2>
+      </div>
+      <div class="announce" id="announceList" data-reveal-group><p class="muted">Memuat…</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-links">
+      <a href="index.html">Beranda</a><a href="voting.html">Voting</a>
+      <a href="daftar.html">Pendaftaran</a><a href="pengumuman.html">Pengumuman</a>
+    </div>
+    <div>© <span id="year"></span> <b class="gold">Fun Turnamen Mobile Legends</b></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/motion.js?v=3"></script>
+<script src="js/app.js?v=6"></script>
+<script>
+App.boot('bracket.html');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+let TEAMS = [];
+let currentRound = -1; /* babak aktif di tampilan mobile (-1 = belum dipilih) */
+
+const roundName = (r, total) =>
+  r === total - 1 ? 'Final' : (r === total - 2 ? 'Semifinal' : 'Babak ' + (r + 1));
+
+function teamName(id) {
+  if (!id) return null;
+  const t = TEAMS.find(x => x.id === id);
+  return t ? t.team_name : null;
+}
+
+/* kartu pertandingan — dipakai mode Daftar & mode Peta */
+function matchInnerHTML(m, r, totalRounds) {
+  const t1 = teamName(m.team1_id);
+  const t2 = teamName(m.team2_id);
+  const w = m.winner_id;
+  const cls1 = !t1 ? 'tbd' : (w && w === m.team1_id ? 'winner' : (w ? 'loser' : ''));
+  const cls2 = !t2 ? 'tbd' : (w && w === m.team2_id ? 'winner' : (w ? 'loser' : ''));
+  /* skor: kosong -> bye ('W') / walkover ('W' vs 'WO') */
+  const sc = (teamId, otherId) => {
+    const s = teamId === m.team1_id ? m.score1 : m.score2;
+    if (s != null) return s;
+    if (m.walkover === 'both') return '—';
+    if (m.walkover) return w === teamId ? 'W' : 'WO';
+    if (w && w === teamId && !otherId) return 'W';
+    return '-';
+  };
+  const s1 = sc(m.team1_id, m.team2_id);
+  const s2 = sc(m.team2_id, m.team1_id);
+  const isFinal = r === totalRounds - 1;
+  return `
+      <div class="match ${m.status === 'live' ? 'is-live' : ''} ${m.status === 'finished' ? 'is-finished' : ''} ${isFinal ? 'is-final' : ''}">
+        <div class="m-head">
+          <span>${isFinal ? '🏆 ' : ''}${roundName(r, totalRounds)} • M${m.match_index + 1}</span>
+          ${m.status === 'live' ? '<span class="badge badge-red" style="padding:2px 9px">Live</span>'
+            : m.walkover ? '<span class="badge badge-red" style="padding:2px 9px">Walkover</span>'
+            : m.bye ? '<span class="badge badge-blue" style="padding:2px 9px">Bye</span>'
+            : m.status === 'finished' ? '<span class="gold">✓</span>'
+            : m.scheduled_at ? '<span>' + App.fmtDate(m.scheduled_at, false) + '</span>' : '<span>TBD</span>'}
+        </div>
+        <div class="m-body">
+          <div class="m-team ${cls1}">
+            <span class="t-name">${t1 ? App.esc(t1) : 'TBD'}</span>
+            <span class="t-score">${s1}</span>
+          </div>
+          <div class="m-team ${cls2}">
+            <span class="t-name">${t2 ? App.esc(t2) : 'TBD'}</span>
+            <span class="t-score">${s2}</span>
+          </div>
+        </div>
+      </div>`;
+}
+
+/* trofi juara — dipakai mode Daftar & mode Peta */
+function trophyInnerHTML(champ) {
+  return `
+    <div class="trophy-inner">
+      <div class="cup"><svg class="ico ico-xl" style="width:44px;height:44px"><use href="assets/icons.svg#trophy"></use></svg></div>
+      <b>${champ ? App.esc(champ) : 'TBA'}</b>
+      <span>${champ ? 'JUARA TURNAMEN' : 'MENUNGGU FINAL'}</span>
+    </div>`;
+}
+
+/* ---------- render pohon bracket ---------- */
+function renderBracket(matches) {
+  const box = document.getElementById('bracket');
+  const tabsBox = document.getElementById('roundTabs');
+  if (!matches.length) {
+    box.innerHTML = '<p class="muted">Belum ada bracket. Admin akan membuatnya setelah pendaftaran ditutup.</p>';
+    if (tabsBox) tabsBox.innerHTML = '';
+    return;
+  }
+  const totalRounds = Math.max(...matches.map(m => m.round_index)) + 1;
+  const byRound = {};
+  matches.forEach(m => { (byRound[m.round_index] = byRound[m.round_index] || []).push(m); });
+
+  let html = '';
+  for (let r = 0; r < totalRounds; r++) {
+    const list = (byRound[r] || []).sort((a, b) => a.match_index - b.match_index);
+    html += `<div class="round-col" data-round="${r}">`;
+    list.forEach(m => {
+      const connect = r > 0 ? 'left-connect has-connector' : '';
+      html += `<div class="match-slot ${connect}">${matchInnerHTML(m, r, totalRounds)}</div>`;
+    });
+    html += '</div>';
+  }
+
+  /* trofi setelah final */
+  const finalM = (byRound[totalRounds - 1] || [])[0];
+  const champ = finalM && finalM.winner_id ? teamName(finalM.winner_id) : null;
+  html += `<div class="trophy-node">${trophyInnerHTML(champ)}</div>`;
+
+  box.innerHTML = html;
+  document.getElementById('matchCountMemuat').textContent = matches.length + ' pertandingan • ' + totalRounds + ' babak';
+
+  /* ---- TAB BABAK (tampilan mobile: satu babak per layar) ---- */
+  if (tabsBox) {
+    let tabs = '';
+    for (let r = 0; r < totalRounds; r++) {
+      const n = (byRound[r] || []).length;
+      tabs += `<button type="button" class="rtab" data-round="${r}" role="tab" aria-selected="false">` +
+        `${roundName(r, totalRounds)} <span class="rt-count">${n}</span></button>`;
+    }
+    tabsBox.innerHTML = tabs;
+    tabsBox.querySelectorAll('.rtab').forEach(b => {
+      b.onclick = () => setRound(parseInt(b.dataset.round, 10));
+    });
+  }
+
+  /* babak default: yang masih berjalan, kalau semua selesai pakai terakhir */
+  let start = totalRounds - 1;
+  for (let r = 0; r < totalRounds; r++) {
+    const list = byRound[r] || [];
+    if (list.some(m => m.status !== 'finished')) { start = r; break; }
+  }
+  setRound(currentRound >= 0 && currentRound < totalRounds ? currentRound : start);
+  initSwipe(totalRounds);
+}
+
+/* ---------- tampilkan satu babak (mobile) ---------- */
+function setRound(r) {
+  currentRound = r;
+  const box = document.getElementById('bracket');
+  const tabsBox = document.getElementById('roundTabs');
+  if (!box) return;
+  const cols = box.querySelectorAll('.round-col');
+  if (!cols.length) return;
+  cols.forEach(c => c.classList.toggle('rt-active', parseInt(c.dataset.round, 10) === r));
+  box.classList.toggle('rt-last', r === cols.length - 1);
+  if (tabsBox) {
+    tabsBox.querySelectorAll('.rtab').forEach(b => {
+      const on = parseInt(b.dataset.round, 10) === r;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const act = tabsBox.querySelector('.rtab.active');
+    if (act && tabsBox.offsetParent !== null && act.scrollIntoView) act.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+  }
+  /* statistik babak mengikuti tab yang ditekan */
+  if (typeof renderRoundStats === 'function' && ALL_MATCHES.length) renderRoundStats(ALL_MATCHES, r);
+}
+
+/* ---------- swipe horizontal antar babak (mobile) ---------- */
+let swipeBound = false;
+function initSwipe() {
+  if (swipeBound) return;
+  const sc = document.querySelector('.bracket-scroll');
+  if (!sc) return;
+  swipeBound = true;
+  let x0 = null, y0 = null, t0 = 0;
+  sc.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
+  }, { passive: true });
+  sc.addEventListener('touchend', e => {
+    if (x0 == null) return;
+    const total = document.querySelectorAll('#bracket .round-col').length;
+    if (!total) { x0 = null; return; }
+    const t = e.changedTouches[0];
+    const dx = t.clientX - x0, dy = t.clientY - y0, dt = Date.now() - t0;
+    x0 = null;
+    if (Math.abs(dx) < 55 || Math.abs(dx) < Math.abs(dy) * 1.4 || dt > 700) return;
+    let next = currentRound + (dx < 0 ? 1 : -1);
+    if (next < 0) next = 0;
+    if (next > total - 1) next = total - 1;
+    if (next !== currentRound) setRound(next);
+  }, { passive: true });
+}
+
+/* ============================================================
+   MODE TAMPILAN ROAD TO FINAL: DAFTAR (list) / PETA (graph)
+   Mode peta = dunia besar berisi simpul tim + garis penghubung,
+   digeser dengan seretan jari/mouse (drag) dan zoom +/−.
+   ============================================================ */
+const G = { NODE_W: 240, GAP_X: 150, SLOT: 132, PAD_X: 40, PAD_TOP: 66, PAD_BOT: 46, TROPHY_W: 180 };
+let gScale = 1, gX = 0, gY = 0, gWorld = { w: 0, h: 0 }, gBooted = false;
+let rtfMode = 'list';
+try { rtfMode = localStorage.getItem('mlss_rtf_mode') === 'graph' ? 'graph' : 'list'; } catch (e) {}
+
+const gView = () => document.getElementById('graphView');
+const gWorldEl = () => document.getElementById('graphWorld');
+
+function applyTransform() {
+  const w = gWorldEl();
+  if (w) w.style.transform = 'translate3d(' + gX + 'px,' + gY + 'px,0) scale(' + gScale + ')';
+}
+function clampPan() {
+  const v = gView();
+  if (!v || !v.clientWidth || !gWorld.w) return;
+  const wd = gWorld.w * gScale, ht = gWorld.h * gScale;
+  if (wd <= v.clientWidth) gX = (v.clientWidth - wd) / 2;
+  else gX = Math.min(0, Math.max(v.clientWidth - wd, gX));
+  if (ht <= v.clientHeight) gY = (v.clientHeight - ht) / 2;
+  else gY = Math.min(0, Math.max(v.clientHeight - ht, gY));
+}
+function zoomBy(factor, cx, cy) {
+  const v = gView();
+  if (!v || !v.clientWidth || !gWorld.w) return;
+  if (cx == null) { cx = v.clientWidth / 2; cy = v.clientHeight / 2; }
+  const ns = Math.max(0.35, Math.min(1.8, gScale * factor));
+  if (Math.abs(ns - gScale) < 0.001) return;
+  /* titik di bawah kursor/tengah layar tetap di tempat */
+  gX = cx - (cx - gX) * (ns / gScale);
+  gY = cy - (cy - gY) * (ns / gScale);
+  gScale = ns;
+  clampPan(); applyTransform();
+}
+function fitGraph() {
+  const v = gView();
+  if (!v || !v.clientWidth || !gWorld.w) return;
+  gScale = Math.max(0.35, Math.min(1, Math.min(v.clientWidth / gWorld.w, v.clientHeight / gWorld.h)));
+  gX = (v.clientWidth - gWorld.w * gScale) / 2;
+  gY = (v.clientHeight - gWorld.h * gScale) / 2;
+  applyTransform();
+}
+/* fokus ke babak yang sedang aktif (skala 100% agar teks tetap terbaca) */
+function focusActiveRound() {
+  const v = gView();
+  if (!v || !v.clientWidth || !gWorld.w) return;
+  gScale = 1;
+  const cx = G.PAD_X + Math.max(0, currentRound) * (G.NODE_W + G.GAP_X) + G.NODE_W / 2;
+  gX = v.clientWidth / 2 - cx;
+  gY = v.clientHeight / 2 - gWorld.h / 2;
+  clampPan(); applyTransform();
+}
+
+/* ---------- susun peta: simpul pertandingan + garis penghubung ---------- */
+function renderGraph() {
+  const world = gWorldEl();
+  if (!world) return;
+  const matches = ALL_MATCHES;
+  if (!matches.length) {
+    gWorld = { w: 0, h: 0 };
+    world.style.width = ''; world.style.height = '';
+    world.style.transform = '';
+    world.innerHTML = '<p class="muted g-empty">Belum ada bracket. Admin akan membuatnya setelah pendaftaran ditutup.</p>';
+    return;
+  }
+  const totalRounds = Math.max(...matches.map(m => m.round_index)) + 1;
+  const byRound = {};
+  matches.forEach(m => { (byRound[m.round_index] = byRound[m.round_index] || []).push(m); });
+  for (const k in byRound) byRound[k].sort((a, b) => a.match_index - b.match_index);
+
+  /* posisi vertikal: babak 0 merata; babak berikutnya = rata-rata pemasoknya
+     (konvensi bracket: match (r,i) -> induk (r+1, floor(i/2))) */
+  const n0 = Math.max(1, (byRound[0] || []).length);
+  const span = n0 * G.SLOT;
+  const yOf = {};
+  (byRound[0] || []).forEach((m, i) => { yOf[m.id] = G.PAD_TOP + (i + 0.5) * (span / n0); });
+  for (let r = 1; r < totalRounds; r++) {
+    const list = byRound[r] || [];
+    list.forEach((m, i) => {
+      const feeders = (byRound[r - 1] || []).filter(x => Math.floor(x.match_index / 2) === i);
+      yOf[m.id] = feeders.length
+        ? feeders.reduce((s, f) => s + yOf[f.id], 0) / feeders.length
+        : G.PAD_TOP + (i + 0.5) * (span / Math.max(1, list.length));
+    });
+  }
+  const xOf = r => G.PAD_X + r * (G.NODE_W + G.GAP_X);
+  const finalRound = totalRounds - 1;
+  const finalM = (byRound[finalRound] || [])[0];
+  const champ = finalM && finalM.winner_id ? teamName(finalM.winner_id) : null;
+  const trophyX = xOf(totalRounds);
+  const trophyY = finalM && yOf[finalM.id] != null ? yOf[finalM.id] : G.PAD_TOP + span / 2;
+
+  /* garis penghubung (elbow) antar babak + jalur ke trofi */
+  let paths = '';
+  for (let r = 0; r < finalRound; r++) {
+    (byRound[r] || []).forEach(m => {
+      const parent = (byRound[r + 1] || []).find(p => p.match_index === Math.floor(m.match_index / 2));
+      if (!parent || yOf[parent.id] == null) return;
+      const x1 = xOf(r) + G.NODE_W, y1 = yOf[m.id];
+      const x2 = xOf(r + 1), y2 = yOf[parent.id];
+      const mx = x1 + G.GAP_X / 2;
+      paths += `<path d="M${x1} ${y1} H${mx} V${y2} H${x2}"/>`;
+    });
+  }
+  if (finalM) paths += `<path class="final-link" d="M${xOf(finalRound) + G.NODE_W} ${yOf[finalM.id]} H${trophyX}"/>`;
+
+  /* kepala kolom tiap babak */
+  let heads = '';
+  for (let r = 0; r < totalRounds; r++) {
+    heads += `<div class="g-colhead" style="left:${xOf(r)}px;width:${G.NODE_W}px">` +
+      `${roundName(r, totalRounds)}<small>${(byRound[r] || []).length} MATCH</small></div>`;
+  }
+
+  /* simpul pertandingan */
+  let nodes = '';
+  for (let r = 0; r < totalRounds; r++) {
+    (byRound[r] || []).forEach(m => {
+      nodes += `<div class="g-node" style="left:${xOf(r)}px;top:${yOf[m.id]}px;width:${G.NODE_W}px">` +
+        matchInnerHTML(m, r, totalRounds) + '</div>';
+    });
+  }
+  nodes += `<div class="g-node g-trophy" style="left:${trophyX}px;top:${trophyY}px;width:${G.TROPHY_W}px">` +
+    trophyInnerHTML(champ) + '</div>';
+
+  const w = trophyX + G.TROPHY_W + G.PAD_X;
+  const h = G.PAD_TOP + span + G.PAD_BOT;
+  gWorld = { w, h };
+  world.style.width = w + 'px';
+  world.style.height = h + 'px';
+  world.innerHTML =
+    `<svg class="g-lines" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true">${paths}</svg>` +
+    heads + nodes;
+  clampPan(); applyTransform();
+}
+
+/* ---------- seret (drag) + pinch zoom + tombol ---------- */
+function initGraphInteraction() {
+  const view = gView();
+  if (!view || view.dataset.bound) return;
+  view.dataset.bound = '1';
+  const pts = new Map();
+  let last = null, lastDist = 0;
+
+  view.addEventListener('pointerdown', e => {
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { view.setPointerCapture(e.pointerId); } catch (err) {}
+    last = { x: e.clientX, y: e.clientY };
+    view.classList.add('dragging');
+  });
+  view.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {                       /* pinch zoom (2 jari) */
+      const a = pts.values().next().value, b = [...pts.values()][1];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (lastDist > 0) {
+        const r = view.getBoundingClientRect();
+        zoomBy(d / lastDist, (a.x + b.x) / 2 - r.left, (a.y + b.y) / 2 - r.top);
+      }
+      lastDist = d;
+      return;
+    }
+    if (!last) return;
+    gX += e.clientX - last.x;
+    gY += e.clientY - last.y;
+    last = { x: e.clientX, y: e.clientY };
+    clampPan(); applyTransform();
+  });
+  const release = e => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) lastDist = 0;
+    if (!pts.size) { last = null; view.classList.remove('dragging'); }
+  };
+  view.addEventListener('pointerup', release);
+  view.addEventListener('pointercancel', release);
+
+  /* zoom dengan scroll hanya saat Ctrl/Cmd ditekan (tidak mengganggu scroll halaman) */
+  view.addEventListener('wheel', e => {
+    if (!e.ctrlKey && !e.metaKey) return;
+    e.preventDefault();
+    const r = view.getBoundingClientRect();
+    zoomBy(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  /* keyboard: pan dengan tombol panah */
+  view.addEventListener('keydown', e => {
+    const step = 70;
+    if (e.key === 'ArrowLeft') gX += step;
+    else if (e.key === 'ArrowRight') gX -= step;
+    else if (e.key === 'ArrowUp') gY += step;
+    else if (e.key === 'ArrowDown') gY -= step;
+    else return;
+    e.preventDefault();
+    clampPan(); applyTransform();
+  });
+
+  document.getElementById('gPlus').onclick = () => zoomBy(1.25);
+  document.getElementById('gMinus').onclick = () => zoomBy(1 / 1.25);
+  document.getElementById('gFit').onclick = () => fitGraph();
+}
+
+/* ---------- pilih mode tampilan ---------- */
+function applyRtfMode(opts) {
+  opts = opts || {};
+  const p = document.getElementById('captureArea');
+  if (p) p.classList.toggle('mode-graph', rtfMode === 'graph');
+  document.querySelectorAll('#rtfModes .rmode').forEach(b => {
+    const on = b.dataset.mode === rtfMode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (rtfMode === 'graph') {
+    renderGraph();
+    /* setTimeout (bukan requestAnimationFrame): rAF bisa tidak jalan saat tab/jendela tersembunyi */
+    setTimeout(() => {
+      if (!gBooted || opts.resetView) focusActiveRound();
+      gBooted = true;
+    }, 0);
+  } else {
+    gBooted = false;
+  }
+}
+function setRtfMode(mode, opts) {
+  rtfMode = mode === 'graph' ? 'graph' : 'list';
+  try { localStorage.setItem('mlss_rtf_mode', rtfMode); } catch (e) {}
+  applyRtfMode(opts);
+}
+document.querySelectorAll('#rtfModes .rmode').forEach(b => {
+  b.onclick = () => setRtfMode(b.dataset.mode);
+});
+initGraphInteraction();
+
+/* ---------- klasemen ---------- */
+function renderStandings(matches) {
+  const table = {};
+  const ensure = id => (table[id] = table[id] || { id, main: 0, win: 0, loss: 0, point: 0 });
+
+  matches.filter(m => m.status === 'finished' && m.winner_id).forEach(m => {
+    if (m.team1_id) ensure(m.team1_id);
+    if (m.team2_id) ensure(m.team2_id);
+    if (m.team1_id && m.team2_id) {
+      table[m.team1_id].main++; table[m.team2_id].main++;
+      const loser = m.winner_id === m.team1_id ? m.team2_id : m.team1_id;
+      table[m.winner_id].win++; table[m.winner_id].point += 3;
+      table[loser].loss++;
+    } else if (m.winner_id) {
+      table[m.winner_id].main++;
+    }
+  });
+
+  const rows = Object.values(table)
+    .map(r => Object.assign(r, { name: teamName(r.id) || 'Tim' }))
+    .sort((a, b) => b.point - a.point || b.win - a.win || a.loss - b.loss);
+
+  const box = document.getElementById('standings');
+  if (!rows.length) {
+    box.innerHTML = '<tr><td colspan="6" class="muted">Belum ada pertandingan selesai.</td></tr>';
+    return;
+  }
+  box.innerHTML = rows.map((r, i) => `
+    <tr>
+      <td data-label="Rank" class="${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : ''}" style="font-family:var(--num); font-weight:800">${i === 0 ? '👑' : i + 1}</td>
+      <td data-label="Tim"><b>${App.esc(r.name)}</b></td>
+      <td data-label="Main" style="font-family:var(--num)">${r.main}</td>
+      <td data-label="Menang" class="gold" style="font-family:var(--num); font-weight:700">${r.win}</td>
+      <td data-label="Kalah" style="font-family:var(--num)">${r.loss}</td>
+      <td data-label="Poin"><b class="gold" style="font-family:var(--num)">${r.point}</b></td>
+    </tr>`).join('');
+}
+
+/* ---------- statistik babak (tab babak ditekan) ---------- */
+let ALL_MATCHES = [];
+
+function renderRoundStats(matches, r) {
+  const box = document.getElementById('roundStats');
+  if (!box) return;
+  const totalRounds = Math.max(...matches.map(m => m.round_index)) + 1;
+  const list = matches.filter(m => m.round_index === r).sort((a, b) => a.match_index - b.match_index);
+  if (!list.length) { box.classList.add('hidden'); return; }
+  box.classList.remove('hidden');
+
+  const done = list.filter(m => m.status === 'finished').length;
+  const live = list.filter(m => m.status === 'live').length;
+
+  /* agregat kill/gold pemain + W/L tim di babak ini */
+  const players = {};
+  let totalKills = 0, totalGold = 0, hasStats = false;
+  list.forEach(m => {
+    if (m.stats && Array.isArray(m.stats.players)) {
+      hasStats = true;
+      m.stats.players.forEach(p => {
+        const key = p.team_id + '|' + p.slot;
+        if (!players[key]) players[key] = { team_id: p.team_id, slot: p.slot, kills: 0, deaths: 0, gold: 0 };
+        players[key].kills += p.kills || 0;
+        players[key].deaths += p.deaths || 0;
+        players[key].gold += p.gold || 0;
+        totalKills += p.kills || 0;
+        totalGold += p.gold || 0;
+      });
+    }
+  });
+
+  const rec = {};
+  const ensure = id => (rec[id] = rec[id] || { win: 0, loss: 0 });
+  list.forEach(m => {
+    if (m.status !== 'finished' || !m.winner_id) return;
+    if (m.team1_id && m.team2_id) {
+      ensure(m.team1_id); ensure(m.team2_id);
+      const loser = m.winner_id === m.team1_id ? m.team2_id : m.team1_id;
+      rec[m.winner_id].win++; rec[loser].loss++;
+    }
+  });
+  const wl = Object.entries(rec)
+    .map(([id, v]) => ({ name: teamName(id) || 'Tim', win: v.win, loss: v.loss }))
+    .sort((a, b) => b.win - a.win || a.loss - b.loss);
+
+  const top = Object.values(players).sort((a, b) => b.kills - a.kills || b.gold - a.gold)[0];
+  let topLabel = '—';
+  if (top) {
+    const team = TEAMS.find(x => x.id === top.team_id);
+    const mem = team && team.members && team.members[top.slot];
+    topLabel = (mem ? mem.nick : 'Pemain') + ' <span class="hint">(' + top.kills + ' kill)</span>';
+  }
+
+  document.getElementById('rsTitle').textContent = 'Statistik ' + roundName(r, totalRounds);
+  document.getElementById('rsSub').textContent = done + '/' + list.length + ' pertandingan selesai' + (live ? ' • ' + live + ' LIVE' : '');
+
+  document.getElementById('rsStats').innerHTML = `
+    <div class="stat"><b>${list.length}</b><span>Pertandingan</span></div>
+    <div class="stat"><b>${done}</b><span>Selesai</span></div>
+    <div class="stat"><b>${totalKills}</b><span>Total Kill</span></div>
+    <div class="stat"><b>${totalGold ? totalGold.toLocaleString('id-ID') : 0}</b><span>Total Gold</span></div>
+    <div class="stat"><b style="font-size:15px; line-height:1.4">${topLabel}</b><span>Kill Terbanyak</span></div>`;
+
+  let detail = '';
+  if (wl.length) {
+    detail += `<div class="divider"></div><div class="flex" style="gap:10px; flex-wrap:wrap">` +
+      wl.map(w => `<span class="badge ${w.win > w.loss ? 'badge-gold' : w.loss > w.win ? 'badge-red' : 'badge-blue'}">${App.esc(w.name)} — ${w.win} menang / ${w.loss} kalah</span>`).join('') +
+      `</div>`;
+  }
+  if (!hasStats) {
+    detail += `<p class="hint mt-sm"><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Statistik pemain babak ini belum diinput panitia — muncul otomatis setelah diinput.</p>`;
+  }
+  document.getElementById('rsDetail').innerHTML = detail;
+}
+
+/* ---------- leaderboard pemain (kill & gold terbanyak) ---------- */
+function renderLeaderboard(matches) {
+  const box = document.getElementById('leaderboard');
+  if (!box) return;
+  const agg = {};
+  matches.forEach(m => {
+    if (!m.stats || !Array.isArray(m.stats.players)) return;
+    m.stats.players.forEach(p => {
+      const key = p.team_id + '|' + p.slot;
+      if (!agg[key]) agg[key] = { team_id: p.team_id, slot: p.slot, kills: 0, deaths: 0, gold: 0, game: 0 };
+      agg[key].kills += p.kills || 0;
+      agg[key].deaths += p.deaths || 0;
+      agg[key].gold += p.gold || 0;
+      agg[key].game += 1;
+    });
+  });
+  const rows = Object.values(agg).sort((a, b) => b.kills - a.kills || b.gold - a.gold);
+  if (!rows.length) {
+    box.innerHTML = '<tr><td colspan="7" class="muted">Belum ada statistik diinput.</td></tr>';
+    return;
+  }
+  box.innerHTML = rows.slice(0, 10).map((p, i) => {
+    const team = TEAMS.find(x => x.id === p.team_id);
+    const mem = team && team.members && team.members[p.slot];
+    const mvp = i === 0 ? ' <span class="badge badge-gold" style="padding:1px 8px">MVP</span>' : '';
+    return `
+    <tr>
+      <td data-label="Rank" class="${i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : ''}" style="font-family:var(--num); font-weight:800">${i + 1}</td>
+      <td data-label="Pemain"><b>${App.esc(mem ? mem.nick : 'Pemain ' + (p.slot + 1))}</b>${mvp}<div class="hint">${App.esc(mem ? mem.role || '' : '')}</div></td>
+      <td data-label="Tim">${App.esc(team ? team.team_name : '—')}</td>
+      <td data-label="Kill" class="gold" style="font-family:var(--num); font-weight:700">${p.kills}</td>
+      <td data-label="Death" style="font-family:var(--num)">${p.deaths}</td>
+      <td data-label="Gold" style="font-family:var(--num)">${p.gold.toLocaleString('id-ID')}</td>
+      <td data-label="Game" style="font-family:var(--num)">${p.game}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ---------- champion ---------- */
+function renderChampion(matches) {
+  if (!matches.length) { document.getElementById('championSection').style.display = 'none'; return; }
+  const finals = matches.filter(m => m.round_index === Math.max(...matches.map(x => x.round_index)));
+  const f = finals[0];
+  const sec = document.getElementById('championSection');
+  if (!f || f.status !== 'finished' || !f.winner_id) { sec.style.display = 'none'; return; }
+
+  const champ = teamName(f.winner_id);
+  const runner = teamName(f.winner_id === f.team1_id ? f.team2_id : f.team1_id);
+  const score = f.score1 != null ? `${f.score1} – ${f.score2}` : '';
+
+  document.getElementById('championBox').innerHTML = `
+    <div class="crown-label">Fun Tournament • Champion</div>
+    <div class="cup"><svg class="ico" style="width:70px;height:70px; stroke-width:1.2"><use href="assets/icons.svg#trophy"></use></svg></div>
+    <h2>${App.esc(champ)}</h2>
+    <div class="runner">Runner-up: <b>${App.esc(runner || '—')}</b> ${score ? '• Skor akhir ' + score : ''}</div>`;
+  sec.style.display = 'block';
+}
+
+/* ---------- pengumuman ---------- */
+async function loadAnnouncements() {
+  const list = await Store.listAnnouncements();
+  const box = document.getElementById('announceList');
+  if (!list.length) { box.innerHTML = '<p class="muted">Belum ada pengumuman.</p>'; return; }
+  box.innerHTML = list.map((a, i) => `
+    <div class="announce-item ${i === 0 ? 'featured' : ''}" data-reveal>
+      ${a.is_champion ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Juara</span>' : ''}
+      <h4>${App.esc(a.title)}</h4>
+      <p>${App.esc(a.body)}</p>
+      <time><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> ${App.fmtDate(a.created_at)}</time>
+    </div>`).join('');
+}
+
+/* ---------- muat semua ---------- */
+async function loadAll() {
+  const [teams, matches] = await Promise.all([Store.listTeams(), Store.listMatches()]);
+  TEAMS = teams;
+  ALL_MATCHES = matches;
+  renderBracket(matches);
+  renderStandings(matches);
+  renderLeaderboard(matches);
+  renderChampion(matches);
+  loadAnnouncements();
+  applyRtfMode({ resetView: false });   /* mode peta ikut diperbarui (view tetap) */
+}
+loadAll();
+Store.onStoreChange(loadAll);
+
+/* ---------- unduh PNG untuk Instagram ---------- */
+async function downloadPNG(el, filename) {
+  if (!window.html2canvas) return App.toast('Komponen unduhan belum siap.', 'err');
+  App.toast('Membuat gambar…');
+  /* di mobile bracket tampil per-babak — tampilkan semua babak dulu saat foto */
+  const cap = document.getElementById('captureArea');
+  const allMode = el === cap && cap;
+  /* foto papan selalu pakai mode Daftar (pohon lengkap) — mode peta dikembalikan sesudahnya */
+  const wasGraph = allMode && rtfMode === 'graph';
+  if (wasGraph) setRtfMode('list', { resetView: false });
+  if (allMode) cap.classList.add('capture-all');
+  try {
+    const canvas = await html2canvas(el, { backgroundColor: '#04060d', scale: 2 });
+    const a = document.createElement('a');
+    a.download = filename;
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    App.toast('Gambar tersimpan. Siap diunggah ke Instagram!', 'ok');
+  } catch (e) {
+    console.error(e);
+    App.toast('Gagal membuat gambar: ' + e.message, 'err');
+  } finally {
+    if (allMode) cap.classList.remove('capture-all');
+    if (wasGraph) setRtfMode('graph', { resetView: false });
+  }
+}
+document.getElementById('dlBracket').onclick = () =>
+  downloadPNG(document.getElementById('captureArea'), 'papan-pertandingan.png');
+document.getElementById('dlChampion').onclick = () =>
+  downloadPNG(document.getElementById('championBox'), 'juara-turnamen.png');
+</script>
+</body>
+</html>

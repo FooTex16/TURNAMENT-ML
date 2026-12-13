@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pengumuman • Fun Turnamen Mobile Legends</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body class="page-news">
+
+<div class="bg-scene" aria-hidden="true">
+  <div class="lay glow-a"></div>
+  <div class="fog"></div>
+  <div class="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<div id="loader">
+  <div class="loader-emblem">
+    <div class="loader-hex"><span>ML</span></div>
+    <div class="loader-title">Bulletin</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
+      <span><b>Turnamen ML</b><small>Event Bulletin</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <div class="nav-links" id="navLinks"></div>
+  </div>
+</nav>
+
+<main>
+<section class="section">
+  <div class="container" style="max-width:800px">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Event Announcement</span>
+      <h2 class="section-title"><span class="orn">◆</span>Pengumuman<span class="orn">◆</span></h2>
+      <p class="section-sub">Kabar resmi panitia — jadwal, perubahan aturan, hingga pengumuman juara.</p>
+    </div>
+
+    <div class="announce" id="list" data-reveal-group>
+      <p class="muted">Memuat…</p>
+    </div>
+
+    <div class="panel mt center" data-reveal="scale">
+      <div class="icon-wrap" style="width:60px;height:60px;margin:0 auto 14px;display:grid;place-items:center;color:var(--green);background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
+        <svg class="ico ico-lg"><use href="assets/icons.svg#chat"></use></svg>
+      </div>
+      <h3>Tetap Terhubung</h3>
+      <p class="mt-sm muted">Pengumuman penting juga disebarkan di grup WhatsApp.</p>
+      <div class="flex mt" style="justify-content:center">
+        <a href="#" id="waGroup" class="btn btn-green" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Grup WA</a>
+        <a href="#" id="waAdmin" class="btn btn-ghost" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Chat Panitia</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-links">
+      <a href="index.html">Beranda</a><a href="voting.html">Voting</a>
+      <a href="daftar.html">Pendaftaran</a><a href="bracket.html">Papan</a>
+    </div>
+    <div>© <span id="year"></span> <b class="gold">Fun Turnamen Mobile Legends</b></div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/motion.js?v=3"></script>
+<script src="js/app.js?v=6"></script>
+<script>
+App.boot('pengumuman.html');
+document.getElementById('year').textContent = new Date().getFullYear();
+document.getElementById('waGroup').href = App.waGroup();
+document.getElementById('waAdmin').href = App.waAdmin();
+
+async function load() {
+  const list = await Store.listAnnouncements();
+  const box = document.getElementById('list');
+  if (!list.length) { box.innerHTML = '<p class="muted">Belum ada pengumuman.</p>'; return; }
+  box.innerHTML = list.map((a, i) => `
+    <div class="announce-item ${i === 0 ? 'featured' : ''}" data-reveal>
+      ${a.is_champion ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Juara</span>' : ''}
+      <h4>${App.esc(a.title)}</h4>
+      <p>${App.esc(a.body)}</p>
+      <time><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> ${App.fmtDate(a.created_at)}</time>
+    </div>`).join('');
+}
+load();
+Store.onStoreChange(load);
+</script>
+</body>
+</html>

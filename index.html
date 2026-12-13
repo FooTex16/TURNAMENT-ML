@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beranda • Turnamen Mobile Legends</title>
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<meta name="description" content="Portal turnamen Mobile Legends online — pendaftaran, voting jadwal, papan pertandingan real-time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css?v=9">
+</head>
+<body class="page-home">
+
+<!-- ===== BACKGROUND SCENE: fantasy battlefield ===== -->
+<div class="bg-scene" aria-hidden="true">
+  <div class="lay glow-a"></div>
+  <div class="beam"></div>
+  <div class="ridge back"></div>
+  <div class="ridge"></div>
+  <div class="grid-floor"></div>
+  <div class="fog"></div>
+  <div class="grain"></div>
+  <div class="vig"></div>
+</div>
+
+<!-- ===== LOADER ===== -->
+<div id="loader">
+  <div class="loader-emblem">
+    <div class="loader-hex"><span>ML</span></div>
+    <div class="loader-title">Tournament</div>
+    <div class="loader-bar"><i></i></div>
+  </div>
+</div>
+
+<!-- ===== NAV ===== -->
+<nav class="nav">
+  <div class="container nav-inner">
+    <a href="index.html" class="brand">
+      <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
+      <span><b>Turnamen ML</b><small id="brandTag">Online Tournament</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <div class="nav-links" id="navLinks"></div>
+  </div>
+</nav>
+
+<main>
+<!-- ===== HERO / LOBBY ===== -->
+<header class="hero">
+  <div class="container hero-enter">
+    <span class="hero-badge">
+      <svg class="ico"><use href="assets/icons.svg#controller"></use></svg>
+      Fun Tournament • 5v5 • Tanpa Taruhan
+    </span>
+
+    <h1 id="heroTitle">TURNAMEN <span class="accent">MOBILE LEGENDS</span></h1>
+
+    <p class="lead" id="heroLead"
+       data-entry-free="Ajang fun untuk mengasah skill dan membuktikan siapa yang paling jago — tanpa biaya pendaftaran, tanpa taruhan uang, sesuai syariat. Daftar dari HP, pantau jadwal &amp; kode room secara real-time."
+       data-entry-paid="Ajang fun untuk mengasah skill dan membuktikan siapa yang paling jago — biaya {FEE} per tim, tanpa taruhan uang, sesuai syariat. Daftar dari HP, pantau jadwal &amp; kode room secara real-time.">Ajang fun untuk mengasah skill dan membuktikan siapa yang paling jago — tanpa biaya pendaftaran, tanpa taruhan uang, sesuai syariat. Daftar dari HP, pantau jadwal &amp; kode room secara real-time.</p>
+
+    <div class="hero-actions">
+      <a href="daftar.html" class="btn" id="ctaDaftar">
+        <svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Daftar Sekarang
+      </a>
+      <a href="voting.html" class="btn btn-ghost">
+        <svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Voting Tanggal
+      </a>
+      <a href="bracket.html" class="btn btn-blue">
+        <svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Papan Pertandingan
+      </a>
+    </div>
+
+    <!-- EVENT AKTIF (pilihan event) -->
+    <div class="event-chip" id="eventChip" hidden>
+      <span class="ev-dot"></span>
+      <span id="eventChipText">—</span>
+      <a href="event.html" class="ev-switch">Ganti Event <svg class="ico"><use href="assets/icons.svg#external"></use></svg></a>
+    </div>
+
+    <!-- COUNTDOWN PREMIUM -->
+    <div class="countdown" id="countdown" data-reveal="scale">
+      <div class="cd-box"><b id="cdDay">00</b><span>Hari</span></div>
+      <div class="cd-box"><b id="cdH">00</b><span>Jam</span></div>
+      <div class="cd-box"><b id="cdM">00</b><span>Menit</span></div>
+      <div class="cd-box"><b id="cdS">00</b><span>Detik</span></div>
+      <div class="cd-box date-box"><b id="cdDate">—</b><span>Menuju Hari-H</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== CUPLIKAN EVENT (tamu / belum memilih event) ===== -->
+<section class="section" id="previewSection" hidden>
+  <div class="container">
+    <div class="section-head">
+      <span class="eyebrow">Event List</span>
+      <h2 class="section-title"><span class="orn">◆</span>Cuplikan Event Tersedia<span class="orn">◆</span></h2>
+      <p class="section-sub">Setiap event punya jadwal, hadiah, dan informasi berbeda — pilih salah satu untuk diikuti.</p>
+    </div>
+    <div class="grid grid-3" id="eventPreview"></div>
+  </div>
+</section>
+
+<!-- ===== INFORMASI TURNAMEN ===== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Battle Briefing</span>
+      <h2 class="section-title"><span class="orn">◆</span>Informasi Turnamen<span class="orn">◆</span></h2>
+      <p class="section-sub">Semua yang perlu Anda tahu sebelum masuk medan pertempuran.</p>
+    </div>
+
+    <!-- informasi event aktif (diatur per event di panel admin) -->
+    <div class="panel" id="evInfoBox" hidden style="margin-bottom:18px">
+      <span class="eyebrow">Info Event Aktif</span>
+      <h3 id="evInfoTitle" style="font-family:var(--display); letter-spacing:1.4px; text-transform:uppercase; margin:8px 0 10px">—</h3>
+      <p id="evInfoText" class="muted" style="white-space:pre-line">—</p>
+    </div>
+
+    <div class="grid grid-4" data-reveal-group>
+      <div class="card card-hover info-card" data-reveal>
+        <div class="icon-wrap"><svg class="ico ico-lg"><use href="assets/icons.svg#controller"></use></svg></div>
+        <span class="tag">Format</span>
+        <h3>5v5 Single Elim</h3>
+        <p>Babak pertama &amp; semifinal BO3, final BO5. Telat &gt;5 menit = forfeit.</p>
+      </div>
+      <div class="card card-hover info-card" data-reveal>
+        <div class="icon-wrap"><svg class="ico ico-lg"><use href="assets/icons.svg#users"></use></svg></div>
+        <span class="tag">Kuota</span>
+        <h3>Maks <span class="gold" id="maxTeams">32</span> Tim</h3>
+        <p>Pendaftaran ditutup saat kuota penuh atau H-2 sebelum turnamen.</p>
+      </div>
+      <div class="card card-hover info-card" data-reveal>
+        <div class="icon-wrap"><svg class="ico ico-lg"><use href="assets/icons.svg#shield"></use></svg></div>
+        <span class="tag">Fun &amp; Halal</span>
+        <h3 data-entry-free="Tanpa Biaya" data-entry-paid="Biaya {FEE} / Tim">Tanpa Biaya</h3>
+        <p data-entry-free="Gratis pendaftaran, tanpa taruhan uang — murni prestasi &amp; sportivitas sesuai syariat."
+           data-entry-paid="Pendaftaran {FEE} per tim, tanpa taruhan uang — murni prestasi &amp; sportivitas sesuai syariat.">Gratis pendaftaran, tanpa taruhan uang — murni prestasi &amp; sportivitas sesuai syariat.</p>
+      </div>
+      <div class="card card-hover info-card" data-reveal>
+        <div class="icon-wrap"><svg class="ico ico-lg"><use href="assets/icons.svg#device"></use></svg></div>
+        <span class="tag">Mode Main</span>
+        <h3>Online Room Party</h3>
+        <p>Kode room dibagikan di website sesuai jadwal. Diskusi via grup WhatsApp.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HADIAH RAHASIA ===== -->
+<section class="section" style="background:linear-gradient(180deg,transparent,rgba(4,6,13,.85) 20%,rgba(4,6,13,.85) 80%,transparent); border-block:1px solid rgba(243,197,82,.16)">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Mystery Reward</span>
+      <h2 class="section-title"><span class="orn">◆</span>Hadiah Juara<span class="orn">◆</span></h2>
+      <p class="section-sub" id="prizeSub">Panitia telah menyiapkan hadiah untuk para juara — <b class="gold">dirahasiakan</b> dan diumumkan saat hari-H.</p>
+    </div>
+    <div class="grid grid-3" id="prizeList" data-reveal-group>
+      <div class="card prize first" data-reveal>
+        <div class="medal"><svg class="ico ico-xl"><use href="assets/icons.svg#trophy"></use></svg></div>
+        <div class="place">Juara 1</div>
+        <b style="font-family:var(--num)">????</b>
+        <p style="margin-top:8px">Hadiah rahasia — diumumkan saat final</p>
+      </div>
+      <div class="card prize" data-reveal>
+        <div class="medal"><svg class="ico ico-xl"><use href="assets/icons.svg#crown"></use></svg></div>
+        <div class="place">Juara 2</div>
+        <b style="font-family:var(--num)">????</b>
+        <p style="margin-top:8px">Runner-up turnamen</p>
+      </div>
+      <div class="card prize" data-reveal>
+        <div class="medal"><svg class="ico ico-xl"><use href="assets/icons.svg#spark"></use></svg></div>
+        <div class="place">Juara 3</div>
+        <b style="font-family:var(--num)">????</b>
+        <p style="margin-top:8px">Peringkat tiga</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CARA IKUT ===== -->
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <span class="eyebrow">Mission Path</span>
+      <h2 class="section-title"><span class="orn">◆</span>Cara Ikut Turnamen<span class="orn">◆</span></h2>
+      <p class="section-sub">4 langkah mudah, semuanya dari HP Anda.</p>
+    </div>
+    <div class="grid grid-4" data-reveal-group>
+      <div class="card card-hover" data-reveal>
+        <div class="step-num">1</div>
+        <h3>Voting Tanggal</h3>
+        <p>Pilih tanggal paling memungkinkan. Suara terbanyak menjadi hari pelaksanaan.</p>
+      </div>
+      <div class="card card-hover" data-reveal>
+        <div class="step-num">2</div>
+        <h3>Buat Akun &amp; Daftar</h3>
+        <p>Kapten membuat akun, mengisi nama tim plus 5 anggota beserta ID Mobile Legends.</p>
+      </div>
+      <div class="card card-hover" data-reveal>
+        <div class="step-num">3</div>
+        <h3>Konfirmasi &amp; Persetujuan</h3>
+        <p data-entry-free="Tekan &quot;Konfirmasi Ikut&quot; di dashboard — panitia menyetujui tim Anda. Gratis, tanpa biaya."
+           data-entry-paid="Tekan &quot;Lunasi Pembayaran&quot; lalu &quot;Sudah Bayar&quot; di dashboard — panitia memverifikasi tim Anda. Biaya {FEE} per tim.">Tekan "Konfirmasi Ikut" di dashboard — panitia menyetujui tim Anda. Gratis, tanpa biaya.</p>
+      </div>
+      <div class="card card-hover" data-reveal>
+        <div class="step-num">4</div>
+        <h3>Main Saat Jadwal</h3>
+        <p>Pantau jadwal. Saat tiba, kode room muncul di website — tinggal masuk &amp; bertanding.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PENGUMUMAN ===== -->
+<section class="section">
+  <div class="container">
+    <div class="flex-between mb" data-reveal>
+      <div class="section-head" style="text-align:left; margin-bottom:0">
+        <span class="eyebrow">War Bulletin</span>
+        <h2 class="section-title" style="font-size:clamp(26px,4vw,38px)">Pengumuman Terbaru</h2>
+      </div>
+      <a href="pengumuman.html" class="btn btn-ghost btn-sm">
+        <svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Semua
+      </a>
+    </div>
+    <div class="announce" id="announceList" data-reveal>
+      <p class="muted">Memuat pengumuman…</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section class="section">
+  <div class="container">
+    <div class="panel center" data-reveal="scale" style="padding:46px 26px; background:radial-gradient(120% 140% at 50% -30%, rgba(79,168,255,.24), rgba(9,13,26,.96) 60%)">
+      <span class="eyebrow">Ready To Battle</span>
+      <h2 class="section-title" style="margin-top:10px">Siap Bertanding?</h2>
+      <p class="section-sub">Daftarkan tim Anda sekarang sebelum kuota penuh.</p>
+      <div class="flex mt" style="justify-content:center">
+        <a href="daftar.html" class="btn"><svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Daftar Tim</a>
+        <a href="#" id="waBtn" class="btn btn-green"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Tanya Panitia</a>
+        <a href="#" id="waGroupBtn" class="btn btn-ghost" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#external"></use></svg> Grup WA</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="foot-links">
+      <a href="index.html">Beranda</a>
+      <a href="voting.html">Voting</a>
+      <a href="daftar.html">Pendaftaran</a>
+      <a href="bracket.html">Papan</a>
+      <a href="pengumuman.html">Pengumuman</a>
+      <a href="masuk.html">Masuk</a>
+    </div>
+    <div>© <span id="year"></span> <b class="gold" id="footName">Turnamen Mobile Legends</b> • Komunitas Santri</div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/store.js?v=7"></script>
+<script src="js/motion.js?v=3"></script>
+<script src="js/app.js?v=6"></script>
+<script>
+App.boot('index.html');
+const CFG = window.APP_CONFIG;
+
+/* info statis dari config */
+document.getElementById('brandTag').textContent = CFG.EVENT_TAGLINE;
+document.getElementById('heroTitle').innerHTML = CFG.EVENT_NAME.replace('MOBILE LEGENDS', '<span class="accent">MOBILE LEGENDS</span>');
+document.getElementById('maxTeams').textContent = CFG.MAX_TEAMS;
+document.getElementById('footName').textContent = CFG.EVENT_NAME;
+document.getElementById('year').textContent = new Date().getFullYear();
+document.getElementById('cdDate').textContent = App.fmtDate(CFG.EVENT_DATE, false);
+document.getElementById('waBtn').href = App.waAdmin();
+document.getElementById('waGroupBtn').href = App.waGroup();
+
+/* agenda event: tanggal resmi diatur admin (voting = referensi), fallback ke config */
+let stopCountdown = null;
+async function initAgenda() {
+  const ev = await Store.getEventDate();
+  document.getElementById('cdDate').textContent = App.fmtDate(ev, false);
+  if (stopCountdown) stopCountdown();
+  stopCountdown = App.countdown(ev, {
+    day: document.getElementById('cdDay'),
+    h: document.getElementById('cdH'),
+    m: document.getElementById('cdM'),
+    s: document.getElementById('cdS')
+  });
+}
+initAgenda();
+Store.onStoreChange(initAgenda);
+
+/* kartu event aktif + gerbang pendaftaran */
+async function initEventChip() {
+  const [ev, open] = await Promise.all([Store.getActiveEvent(), Store.isRegistrationOpen()]);
+  const chip = document.getElementById('eventChip');
+  const cta = document.getElementById('ctaDaftar');
+  if (ev) {
+    chip.hidden = false;
+    document.getElementById('eventChipText').innerHTML =
+      '<b class="gold">' + App.esc(ev.name) + '</b> • ' + App.fmtDate(ev.schedule) +
+      ' • <span class="' + (open ? 'gold' : 'red') + '">' + (open ? 'Pendaftaran DIBUKA' : 'Pendaftaran DITUTUP') + '</span>';
+  }
+  if (!open && cta) {
+    cta.setAttribute('href', 'event.html');
+    cta.innerHTML = '<svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Pendaftaran Ditutup — Lihat Event';
+    cta.classList.add('btn-ghost');
+  }
+}
+initEventChip();
+Store.onStoreChange(initEventChip);
+
+/* ---- beranda mengikuti EVENT AKTIF: informasi, hadiah, WA panitia/grup ---- */
+const PRIZE_STATIC = document.getElementById('prizeList').innerHTML;
+
+async function initEventHome() {
+  const ev = await Store.getActiveEvent();
+
+  /* panel informasi event (diatur admin per event) */
+  const box = document.getElementById('evInfoBox');
+  if (ev && ev.info) {
+    box.hidden = false;
+    document.getElementById('evInfoTitle').textContent = ev.name + ' • ' + App.fmtDate(ev.schedule);
+    document.getElementById('evInfoText').textContent = ev.info;
+  } else {
+    box.hidden = true;
+  }
+
+  /* hadiah event — tiap event bisa berbeda */
+  const list = document.getElementById('prizeList');
+  const sub = document.getElementById('prizeSub');
+  if (ev && Array.isArray(ev.hadiah) && ev.hadiah.length) {
+    list.innerHTML = ev.hadiah.map((h, i) => {
+      const parts = String(h).split(/\s+[—–]\s+|\s+-\s+/);
+      const place = parts.length > 1 ? parts.shift() : ('Hadiah ' + (i + 1));
+      const desc = parts.join(' — ') || h;
+      const icon = i === 0 ? 'trophy' : i === 1 ? 'crown' : 'spark';
+      return `<div class="card prize${i === 0 ? ' first' : ''}">
+        <div class="medal"><svg class="ico ico-xl"><use href="assets/icons.svg#${icon}"></use></svg></div>
+        <div class="place">${App.esc(place)}</div>
+        <b style="font-family:var(--num); font-size:17px">${App.esc(desc)}</b>
+      </div>`;
+    }).join('');
+    sub.innerHTML = 'Hadiah untuk <b class="gold">' + App.esc(ev.name) +
+      '</b> — diatur panitia, berbeda tiap event.';
+  } else {
+    list.innerHTML = PRIZE_STATIC;
+    sub.innerHTML = 'Panitia telah menyiapkan hadiah untuk para juara — <b class="gold">dirahasiakan</b> dan diumumkan saat hari-H.';
+  }
+
+  /* nomor WA panitia & grup WA — bisa diganti per event di panel admin */
+  document.getElementById('waBtn').href =
+    (ev && ev.wa_panitia) ? App.waLink(ev.wa_panitia, 'Halo panitia ' + ev.name + ', saya ingin bertanya.') : App.waAdmin();
+  const grp = document.getElementById('waGroupBtn');
+  if (ev && ev.wa_group) { grp.href = ev.wa_group; grp.hidden = false; }
+  else { grp.href = App.waGroup(); grp.hidden = false; }
+}
+initEventHome();
+Store.onStoreChange(initEventHome);
+
+/* ---- TAMU (belum login / belum pilih event): cuplikan event + tanggal pelaksanaan ---- */
+async function initEventPreview() {
+  const sec = document.getElementById('previewSection');
+  const box = document.getElementById('eventPreview');
+  let user = null;
+  try { ({ user } = await Store.auth.getSession()); } catch (e) { user = null; }
+  const active = await Store.getActiveEvent();
+  if (user && active) { sec.hidden = true; return; }
+
+  const evs = await Store.listEvents();
+  sec.hidden = false;
+  if (!evs.length) { box.innerHTML = '<p class="muted">Belum ada event tersedia.</p>'; return; }
+  box.innerHTML = evs.map(e => {
+    const isActive = active && e.id === active.id;
+    const open = e.status === 'open';
+    return `<div class="card card-hover">
+      <div class="flex" style="gap:6px; flex-wrap:wrap">
+        ${isActive ? '<span class="badge badge-gold">EVENT AKTIF</span>' : ''}
+        <span class="badge ${open ? 'badge-green' : 'badge-red'}">${open ? 'PENDAFTARAN DIBUKA' : 'PENDAFTARAN DITUTUP'}</span>
+      </div>
+      <h3 style="margin-top:12px">${App.esc(e.name)}</h3>
+      <p class="muted" style="margin-top:8px">
+        <svg class="ico"><use href="assets/icons.svg#calendar"></use></svg>
+        ${App.fmtDate(e.schedule)}
+      </p>
+      <p class="muted">${App.esc(e.description || '')}</p>
+      <div class="flex mt-sm" style="gap:8px">
+        <a href="event.html" class="btn btn-sm">${isActive ? 'Lihat Event' : 'Pilih Event'}</a>
+        <a href="voting.html" class="btn btn-ghost btn-sm">Voting</a>
+      </div>
+    </div>`;
+  }).join('');
+}
+initEventPreview();
+Store.onStoreChange(initEventPreview);
+
+/* pengumuman */
+async function loadAnnouncements() {
+  const list = await Store.listAnnouncements();
+  const box = document.getElementById('announceList');
+  if (!list.length) { box.innerHTML = '<p class="muted">Belum ada pengumuman.</p>'; return; }
+  box.innerHTML = list.slice(0, 3).map((a, i) =>
+    `<div class="announce-item ${i === 0 ? 'featured' : ''}" data-reveal>
+       ${a.is_champion ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Juara</span>' : ''}
+       <h4>${App.esc(a.title)}</h4>
+       <p>${App.esc(a.body)}</p>
+       <time><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> ${App.fmtDate(a.created_at)}</time>
+     </div>`).join('');
+}
+loadAnnouncements();
+Store.onStoreChange(loadAnnouncements);
+</script>
+</body>
+</html>
