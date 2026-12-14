@@ -127,7 +127,7 @@ security definer
 set search_path = public
 as $$
 begin
-  if not public.is_admin() and new.payment_status is distinct old.payment_status then
+  if not public.is_admin() and new.payment_status is distinct from old.payment_status then
     raise exception 'Status pembayaran hanya bisa diubah oleh admin';
   end if;
   return new;

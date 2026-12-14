@@ -5,9 +5,12 @@
    ============================================================ */
 window.APP_CONFIG = {
 
-  /* --- Supabase (diisi NANTI setelah desain clear) --- */
-  SUPABASE_URL: '',            // contoh: 'https://xxxx.supabase.co'
-  SUPABASE_ANON_KEY: '',       // contoh: 'eyJhbGciOi...'
+  /* --- Supabase (project: TURNAMEL-ML / tfzzzwgnloebgnqcvnfr) ---
+     URL project TANPA /rest/v1/ — supabase-js menambahkannya sendiri.
+     Hanya anon key yang boleh ada di sini; service_role JANGAN pernah
+     dimasukkan ke file frontend. */
+  SUPABASE_URL: 'https://tfzzzwgnloebgnqcvnfr.supabase.co',
+  SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRmenp6d2dubG9lYmducWN2bmZyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDM5ODgsImV4cCI6MjExMjcxOTk4OH0.NV5c7gujZz0y7AxFp2DoQrAU5lWRXvOtLjwTrKB_-0c',
 
   /* --- Info Event: FUN TOURNAMENT (tanpa biaya, tanpa taruhan) --- */
   EVENT_NAME: 'FUN TURNAMEN MOBILE LEGENDS',
