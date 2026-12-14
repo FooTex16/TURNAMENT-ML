@@ -119,6 +119,11 @@ File `.gitignore` sudah disertakan di folder ini supaya file berikut tidak ikut 
 
 ### B2. Jalankan `supabase/schema.sql`
 
+> **Cara tercepat:** pakai **`supabase/INSTALL.sql`** — sudah berisi `schema.sql`
+> **ditambah** blok SQL wajib bagian B3, urutannya sudah diperbaiki, dan idempoten
+> (boleh dijalankan ulang). Cukup paste **satu file** ini lalu **Run**.
+> Langkah di bawah ini tetap berlaku bila ingin menjalankan terpisah.
+
 1. Buka **SQL Editor → New query**
 2. Paste **seluruh isi** `supabase/schema.sql`
 3. Klik **Run** → muncul `Success. No rows returned`
