@@ -516,7 +516,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=9"></script>
+<script src="js/store.js?v=10"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=9"></script>
 <script>
@@ -887,14 +887,30 @@ document.getElementById('eventForm').onsubmit = async (e) => {
 async function renderSurvey() {
   const [qs, res] = await Promise.all([Store.listSurvey(), Store.surveyResults()]);
   const list = document.getElementById('surveyList');
-  list.innerHTML = qs.length ? qs.map(q => `
+  list.innerHTML = qs.length ? qs.map((q, i) => `
     <div style="background:rgba(7,11,22,.9); border:1px solid rgba(148,172,226,.22); padding:11px 13px">
-      <div class="flex-between">
-        <b class="small">${App.esc(q.q)}</b>
-        <button class="btn btn-red btn-sm" data-delsv="${q.id}"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>
+      <div class="flex-between" style="gap:8px">
+        <b class="small" style="min-width:0">${App.esc(q.q)}</b>
+        <span class="sv-ord" style="display:flex; gap:6px; flex:none">
+          <button class="btn btn-ghost btn-sm" data-upsv="${q.id}" ${i === 0 ? 'disabled' : ''} aria-label="Naikkan pertanyaan" title="Naikkan"><svg class="ico" style="transform:rotate(180deg)"><use href="assets/icons.svg?v=2#chevron"></use></svg></button>
+          <button class="btn btn-ghost btn-sm" data-downsv="${q.id}" ${i === qs.length - 1 ? 'disabled' : ''} aria-label="Turunkan pertanyaan" title="Turunkan"><svg class="ico"><use href="assets/icons.svg?v=2#chevron"></use></svg></button>
+          <button class="btn btn-red btn-sm" data-delsv="${q.id}" aria-label="Hapus pertanyaan"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>
+        </span>
       </div>
       <div class="hint">${q.type === 'choice' ? 'Pilihan' : 'Teks bebas'}${q.required ? ' • wajib' : ''}${(q.options || []).length ? ' • ' + q.options.map(App.esc).join(' / ') : ''}</div>
     </div>`).join('') : '<p class="muted">Belum ada pertanyaan — form pendaftaran tampil tanpa survey.</p>';
+
+  /* urutan: tombol naik/turun (tanpa reload, langsung tersimpan) */
+  list.querySelectorAll('[data-upsv],[data-downsv]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.upsv || b.dataset.downsv;
+    const dir = b.dataset.upsv ? -1 : 1;
+    b.disabled = true; /* cegah klik ganda selama menyimpan */
+    const r = await Store.reorderSurvey(id, dir);
+    if (r && r.error) return App.toast(r.error, 'err');
+    App.toast(dir < 0 ? 'Pertanyaan dipindah ke atas.' : 'Pertanyaan dipindah ke bawah.', 'ok');
+    renderSurvey();
+  });
+
   list.querySelectorAll('[data-delsv]').forEach(b => b.onclick = async () => {
     if (!confirm('Hapus pertanyaan survey ini? Jawaban tim tersimpan tidak ikut terhapus.')) return;
     const r = await Store.deleteSurveyQuestion(b.dataset.delsv);

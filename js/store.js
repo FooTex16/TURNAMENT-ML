@@ -871,6 +871,27 @@
     if (r.error) return r;
     return { ok: true };
   }
+  /* ubah urutan pertanyaan survey: dir = -1 (naik) / +1 (turun) */
+  async function reorderSurvey(id, dir) {
+    dir = dir < 0 ? -1 : 1;
+    const s = await getSettings();
+    const evId = await activeEventId();
+    const all = (s.survey || []).slice();
+    /* posisi hanya dihitung antar pertanyaan yang tampil (event aktif / tanpa event) */
+    const visible = all.filter(q => !q.event_id || q.event_id === evId);
+    const from = visible.findIndex(q => q.id === id);
+    if (from < 0) return { error: 'Pertanyaan tidak ditemukan.' };
+    const to = from + dir;
+    if (to < 0 || to >= visible.length) return { ok: true, noop: true }; /* sudah di batas */
+    /* tukar posisi di daftar penuh (bisa saja ada pertanyaan event lain di antaranya) */
+    const a = all.indexOf(visible[from]);
+    const b = all.indexOf(visible[to]);
+    if (a < 0 || b < 0) return { error: 'Pertanyaan tidak ditemukan.' };
+    const tmp = all[a]; all[a] = all[b]; all[b] = tmp;
+    const r = await setSettings({ survey: all });
+    if (r.error) return r;
+    return { ok: true };
+  }
   /* agregat jawaban survey dari semua tim event aktif */
   async function surveyResults() {
     const qs = await listSurvey();
@@ -1589,7 +1610,7 @@
     getSettings, setSettings, getEntry, getEventDate,
     listEvents, getActiveEvent, setActiveEvent, addEvent, updateEvent, deleteEvent, setEventSchedule,
     isRegistrationOpen, activeEventId,
-    listSurvey, saveSurveyQuestion, deleteSurveyQuestion, surveyResults,
+    listSurvey, saveSurveyQuestion, deleteSurveyQuestion, reorderSurvey, surveyResults,
     listVoters, setVoterBlock, fingerprint,
     setTeamAbsent, applyWalkovers,
     teamEditState, updateTeamProfile,
