@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body class="page-form">
 
@@ -168,24 +168,25 @@
           <a href="event.html" class="btn"><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Lihat Event Lain</a>
           <a href="bracket.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Papan Pertandingan</a>
         </div>
-        <p class="hint center mt">Sebagai pengunjung Anda tetap bisa melihat <b>voting, papan pertandingan, dan pengumuman</b>.</p>
+        <p class="hint center mt">Belum punya akun? Sebagai pengunjung Anda tetap bisa melihat <b>papan pertandingan dan pengumuman</b>.</p>
       </div>
     </div>
 
-    <!-- SUKSES: lanjut voting tanggal & jam -->
+    <!-- SUKSES: lanjut ke dashboard kapten (voting ada di dalamnya) -->
     <div class="panel hidden mt" id="successBox" data-reveal="scale">
       <div class="center" style="padding:8px 4px 4px">
         <div class="icon-wrap" style="width:66px;height:66px;margin:0 auto 14px;display:grid;place-items:center;color:var(--green,#39d98a);background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
           <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#check"></use></svg>
         </div>
         <h3>Tim Terdaftar!</h3>
-        <p class="mt-sm muted">Langkah terakhir: <b class="gold">voting tanggal &amp; jam pelaksanaan</b> turnamen (satu kali saja).</p>
+        <p class="mt-sm muted">Tinggal satu langkah: buka <b class="gold">dashboard kapten</b> untuk voting tanggal &amp; jam serta memantau status tim Anda.</p>
       </div>
       <div class="divider"></div>
-      <div class="form" id="voteBox"><p class="muted">Memuat…</p></div>
-      <div class="center mt" id="afterVote">
-        <a href="dashboard.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Buka Dashboard (lewati voting)</a>
+      <div class="form" id="voteBox">
+        <a href="dashboard.html" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Buka Dashboard Kapten</a>
+        <p class="hint center">Voting tanggal &amp; jam ada di dalam dashboard — cukup sekali pilih.</p>
       </div>
+      <div class="center mt" id="afterVote"></div>
     </div>
   </div>
 </section>
@@ -194,7 +195,7 @@
 <footer>
   <div class="container">
     <div class="foot-links">
-      <a href="index.html">Beranda</a><a href="voting.html">Voting</a>
+      <a href="index.html">Beranda</a>
       <a href="bracket.html">Papan</a><a href="masuk.html">Masuk</a>
     </div>
     <div>© <span id="year"></span> <b class="gold">Turnamen Mobile Legends</b></div>
@@ -203,9 +204,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=11"></script>
+<script src="js/store.js?v=12"></script>
 <script src="js/motion.js?v=4"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 <script>
 App.boot('daftar.html');
 const CFG = window.APP_CONFIG;
@@ -375,25 +376,12 @@ document.getElementById('regForm').onsubmit = async (e) => {
     return App.toast(error, 'err');
   }
 
-  /* --- SUKSES: tampilkan voting tanggal & jam langsung --- */
-  App.toast('Pendaftaran berhasil! Sekarang voting tanggal & jam, ya.', 'ok');
+  /* --- SUKSES: voting tanggal & jam dilakukan di dashboard kapten --- */
+  App.toast('Pendaftaran berhasil! Buka dashboard kapten untuk voting & pantau tim.', 'ok');
   document.getElementById('regPanel').classList.add('hidden');
   const sb = document.getElementById('successBox');
   sb.classList.remove('hidden');
   sb.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  /* identitas voter = akun kapten dari pendaftaran (tidak perlu ketik email) */
-  const ses = await Store.auth.getSession();
-  const acc = ses.user || {};
-  App.renderVoteForm(document.getElementById('voteBox'), {
-    voterKey: acc.phone || acc.email || phone,
-    voterName: acc.full_name || (acc.user_metadata && acc.user_metadata.full_name)
-      || document.getElementById('captain_name').value.trim() || 'Kapten Tim',
-    onDone: () => {
-      document.getElementById('afterVote').innerHTML =
-        '<a href="dashboard.html" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Lanjut ke Dashboard Kapten</a>';
-      document.getElementById('afterVote').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    }
-  });
 };
 </script>
 </body>

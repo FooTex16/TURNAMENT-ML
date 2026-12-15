@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body class="page-event">
 
@@ -67,7 +67,7 @@
         <div>
           <h3>Cara Kerja Pilihan Event</h3>
           <p class="mt-sm">
-            <b class="gold">Event DIBUKA</b> — pendaftaran tim, voting tanggal &amp; jam, bracket, dan pengumuman aktif.<br>
+            <b class="gold">Event DIBUKA</b> — pendaftaran tim, bracket, dan pengumuman aktif.<br>
             <b>DITUTUP</b> — hanya bisa <b>dilihat sebagai pengunjung</b> (hasil voting, papan pertandingan, pengumuman);
             pendaftaran tim dinonaktifkan.
           </p>
@@ -82,7 +82,7 @@
 <footer>
   <div class="container">
     <div class="foot-links">
-      <a href="index.html">Beranda</a><a href="voting.html">Voting</a>
+      <a href="index.html">Beranda</a>
       <a href="bracket.html">Papan</a><a href="pengumuman.html">Pengumuman</a>
     </div>
     <div>© <span id="year"></span> <b class="gold">Turnamen Mobile Legends</b></div>
@@ -91,9 +91,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=11"></script>
+<script src="js/store.js?v=12"></script>
 <script src="js/motion.js?v=4"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 <script>
 App.boot('event.html');
 document.getElementById('year').textContent = new Date().getFullYear();

@@ -44,7 +44,10 @@
     }
     return a;
   };
-  function notify() { listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); }
+  function notify() {
+    settingsCache = null;   /* data berubah -> ambil settings terbaru lagi */
+    listeners.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+  }
   function onStoreChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 
   /* ==========================================================
@@ -770,9 +773,29 @@
         myVotes: demo.votes.filter(v => keep(v) && (v.voter_key === demo.session || v.fp === fp))
       };
     }
-    const { data } = await sb.from('votes').select('option_id, voter_key, fp');
-    (data || []).filter(keep).forEach(v => counts[v.option_id]++);
-    return { counts, total: Object.values(counts).reduce((a, b) => a + b, 0), voted: false, myVotes: [] };
+    const { data } = await sb.from('votes').select('option_id, voter_key, fp, type, event_id');
+    const rows = (data || []).filter(keep);
+    rows.forEach(v => counts[v.option_id]++);
+    /* APAKAH SAYA sudah vote type ini? — identitas akun (email / WA) + device.
+       Sebelumnya selalu false -> dashboard selalu bilang "Belum Voting" dan
+       vote ulang ditolak, sehingga suara jam (waktu) tidak pernah tersimpan. */
+    const { user } = await auth.getSession();
+    const keys = [];
+    if (user) {
+      if (user.email) keys.push(String(user.email).toLowerCase());
+      if (user.phone) keys.push(String(user.phone).toLowerCase().replace(/[^\d@.a-z]/g, ''));
+      const md = user.user_metadata || {};
+      if (md.phone) keys.push(String(md.phone).toLowerCase().replace(/[^\d@.a-z]/g, ''));
+    }
+    const myFp = fingerprint();
+    const mine = rows.filter(v =>
+      (v.voter_key && keys.indexOf(v.voter_key) >= 0) ||
+      (v.fp && v.fp === myFp)
+    );
+    return {
+      counts, total: Object.values(counts).reduce((a, b) => a + b, 0),
+      voted: mine.length > 0, myVotes: mine
+    };
   }
 
   /* identitas device + daftar blokir */
@@ -813,6 +836,7 @@
   async function addVote(optionId, voterKey, type) {
     type = normType(type);
     voterKey = String(voterKey || '').trim().toLowerCase();
+    if (!optionId) return { error: 'Opsi suara belum dipilih — pilih dulu salah satu opsi.' };
     if (!voterKey) return { error: 'Identitas voter belum tersedia — silakan masuk dengan akun kapten dulu.' };
     const fp = fingerprint();
     if (await isBlocked(voterKey, fp)) return { error: 'Identitas ini diblokir panitia dan tidak boleh voting.' };
@@ -1020,14 +1044,28 @@
 
   /* ==========================================================
      SETTINGS / AGENDA EVENT (ditetapkan admin, voting = referensi)
+     Cache 8 detik + gabung request paralel -> halaman jauh lebih
+     ringan & cepat saat berpindah menu (sedikit roundtrip jaringan).
      ========================================================== */
+  const SETTINGS_TTL = 8000;
+  let settingsCache = null;    /* { v, at } */
+  let settingsPending = null;  /* request paralel digabung jadi satu */
+
   async function getSettings() {
     if (mode === 'demo') return Object.assign({}, demo.settings || {});
-    try {
-      const { data, error } = await sb.from('settings').select('value').eq('key', 'event').maybeSingle();
-      if (error) return {};
-      return (data && data.value) || {};
-    } catch (e) { return {}; }
+    if (settingsCache && (Date.now() - settingsCache.at) < SETTINGS_TTL) return Object.assign({}, settingsCache.v);
+    if (settingsPending) return settingsPending;
+    settingsPending = (async () => {
+      try {
+        const { data, error } = await sb.from('settings').select('value').eq('key', 'event').maybeSingle();
+        if (error) return {};
+        const v = (data && data.value) || {};
+        settingsCache = { v: v, at: Date.now() };
+        return Object.assign({}, v);
+      } catch (e) { return {}; }
+      finally { settingsPending = null; }
+    })();
+    return settingsPending;
   }
 
   async function setSettings(patch) {
@@ -1037,6 +1075,7 @@
       const { error } = await sb.from('settings').upsert({ key: 'event', value }, { onConflict: 'key' });
       if (error) return { error: error.message };
       notify();
+      settingsCache = { v: value, at: Date.now() };   /* segarkan cache setelah simpan */
       return { ok: true, settings: value };
     } catch (e) { return { error: e.message }; }
   }

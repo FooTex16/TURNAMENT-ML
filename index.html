@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=13">
+<link rel="stylesheet" href="css/style.css?v=14">
 </head>
 <body class="page-home">
 
@@ -82,9 +82,6 @@
     <div class="hero-actions">
       <a href="daftar.html" class="btn" id="ctaDaftar">
         <svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Daftar Sekarang
-      </a>
-      <a href="voting.html" class="btn btn-ghost">
-        <svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Voting Tanggal
       </a>
       <a href="bracket.html" class="btn btn-blue">
         <svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Papan Pertandingan
@@ -209,13 +206,13 @@
     <div class="grid grid-4" data-reveal-group>
       <div class="card card-hover" data-reveal>
         <div class="step-num">1</div>
-        <h3>Voting Tanggal</h3>
-        <p>Pilih tanggal paling memungkinkan. Suara terbanyak menjadi hari pelaksanaan.</p>
+        <h3>Buat Akun &amp; Daftar</h3>
+        <p>Kapten membuat akun, mengisi nama tim plus 5 anggota beserta ID Mobile Legends.</p>
       </div>
       <div class="card card-hover" data-reveal>
         <div class="step-num">2</div>
-        <h3>Buat Akun &amp; Daftar</h3>
-        <p>Kapten membuat akun, mengisi nama tim plus 5 anggota beserta ID Mobile Legends.</p>
+        <h3>Voting Tanggal &amp; Jam</h3>
+        <p>Pilih tanggal &amp; jam paling memungkinkan di dashboard kapten. Suara terbanyak jadi acuan.</p>
       </div>
       <div class="card card-hover" data-reveal>
         <div class="step-num">3</div>
@@ -271,8 +268,7 @@
   <div class="container">
     <div class="foot-links">
       <a href="index.html">Beranda</a>
-      <a href="voting.html">Voting</a>
-      <a href="daftar.html">Pendaftaran</a>
+      <a href="daftar.html">Daftar</a>
       <a href="bracket.html">Papan</a>
       <a href="pengumuman.html">Pengumuman</a>
       <a href="masuk.html">Masuk</a>
@@ -283,9 +279,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=11"></script>
+<script src="js/store.js?v=12"></script>
 <script src="js/motion.js?v=4"></script>
-<script src="js/app.js?v=9"></script>
+<script src="js/app.js?v=10"></script>
 <script>
 App.boot('index.html');
 const CFG = window.APP_CONFIG;
@@ -411,7 +407,7 @@ async function initEventPreview() {
       <p class="muted">${App.esc(e.description || '')}</p>
       <div class="flex mt-sm" style="gap:8px">
         <a href="event.html" class="btn btn-sm">${isActive ? 'Lihat Event' : 'Pilih Event'}</a>
-        <a href="voting.html" class="btn btn-ghost btn-sm">Voting</a>
+        <a href="pengumuman.html" class="btn btn-ghost btn-sm">Pengumuman</a>
       </div>
     </div>`;
   }).join('');

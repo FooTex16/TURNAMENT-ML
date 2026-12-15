@@ -470,7 +470,9 @@ img { max-width: 100%; display: block; }
 
 /* ============================== 6. FORMS ============================== */
 .form { display: grid; gap: 15px; }
-.field { display: grid; gap: 7px; position: relative; }
+/* anak form tidak boleh melebihi lebar layar sempit (320px) — cegah geser kiri/kanan */
+.form > * { min-width: 0; }
+.field { display: grid; gap: 7px; position: relative; min-width: 0; }
 .field[hidden] { display: none; }
 .field label {
   font-family: var(--display); font-size: 15.5px; letter-spacing: 2px;
@@ -521,7 +523,7 @@ select option:checked {
 }
 /* opsi kosong / placeholder ("— pilih —") tampil sebagai hint, bukan teks utama */
 select option[value=""] { color: #a9b4d8; }
-.hint { font-size: 13px; color: var(--muted); }
+.hint { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
 /* status verifikasi lupa password: nama kapten ditemukan / tidak cocok */
 .hint.hint-ok { color: var(--green); }
 .hint.hint-err { color: var(--red); }
@@ -535,7 +537,7 @@ select option[value=""] { color: #a9b4d8; }
 
 /* kartu identitas voter — otomatis dari akun kapten, bukan input email */
 .voter-id {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   min-height: 58px; padding: 11px 14px;
   background: linear-gradient(165deg, rgba(20, 30, 58, .8), rgba(9, 13, 26, .92));
   border: 1px solid rgba(243, 197, 82, .4);
@@ -1092,8 +1094,10 @@ tbody tr:hover { background: rgba(79, 168, 255, .06); }
   display: flex; align-items: center; gap: 16px; padding: 20px 22px;
   background: linear-gradient(165deg, rgba(19, 29, 56, .9), rgba(8, 12, 24, .95));
   border: 1px solid rgba(148, 172, 226, .24);
+  overflow-wrap: anywhere;
   clip-path: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
 }
+.status-card > div { min-width: 0; }
 .status-card .big {
   width: 58px; height: 58px; flex: none; display: grid; place-items: center;
   color: var(--gold);

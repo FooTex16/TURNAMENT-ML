@@ -176,9 +176,8 @@
     const links = [
       { href: 'index.html', label: 'Beranda' },
       { href: 'event.html', label: 'Event' },
-      { href: 'voting.html', label: 'Voting Tanggal' },
-      { href: 'daftar.html', label: 'Pendaftaran' },
-      { href: 'bracket.html', label: 'Papan Pertandingan' },
+      { href: 'daftar.html', label: 'Daftar' },
+      { href: 'bracket.html', label: 'Papan' },
       { href: 'pengumuman.html', label: 'Pengumuman' }
     ];
     nav.innerHTML = navEventHTML('nav-event-m') +
@@ -258,7 +257,7 @@
       return `
         <div class="acct-head">
           <span class="acct-ava ava-guest"><svg class="ico" aria-hidden="true" focusable="false"><use href="assets/icons.svg?v=2#user"></use></svg></span>
-          <div class="acct-id"><b>Belum masuk akun</b><span>Masuk untuk daftar tim &amp; voting</span></div>
+          <div class="acct-id"><b>Belum masuk akun</b><span>Masuk untuk daftar tim &amp; dashboard</span></div>
         </div>
         ${acctItem('masuk', 'lock', 'Masuk Akun', 'pri')}
         ${acctItem('daftar', 'plus', 'Buat Akun Baru')}
@@ -353,15 +352,17 @@
     const links = IS_LOGGED
       ? [
         { href: 'index.html', label: 'Beranda', icon: 'home' },
-        { href: 'voting.html', label: 'Voting', icon: 'calendar' },
+        { href: (ACCT_PROFILE && ACCT_PROFILE.role === 'admin') ? 'admin.html' : 'dashboard.html',
+          label: (ACCT_PROFILE && ACCT_PROFILE.role === 'admin') ? 'Admin' : 'Dashboard',
+          icon: (ACCT_PROFILE && ACCT_PROFILE.role === 'admin') ? 'shield' : 'user' },
         { href: 'bracket.html', label: 'Papan', icon: 'trophy' },
         { href: 'pengumuman.html', label: 'Pengumuman', icon: 'megaphone' }
       ]
       : [
         { href: 'index.html', label: 'Beranda', icon: 'home' },
-        { href: 'voting.html', label: 'Voting', icon: 'calendar' },
         { href: 'daftar.html', label: 'Daftar', icon: 'shield' },
-        { href: 'bracket.html', label: 'Papan', icon: 'trophy' }
+        { href: 'bracket.html', label: 'Papan', icon: 'trophy' },
+        { href: 'pengumuman.html', label: 'Pengumuman', icon: 'megaphone' }
       ];
     const active = (location.pathname.split('/').pop() || 'index.html');
     const ava = IS_LOGGED
@@ -671,7 +672,7 @@
     return k;
   }
 
-  /* form voting (muncul setelah pendaftaran & di dashboard kapten) */
+  /* form voting (khusus dashboard kapten) */
   async function renderVoteForm(el, cfg) {
     cfg = cfg || {};
     const [dO, dR, tO, tR] = await Promise.all([
@@ -685,6 +686,12 @@
       el.innerHTML = '<p class="muted">Belum ada opsi voting — panitia akan membukanya.</p>';
       return;
     }
+
+    /* suara yang sudah tercatat -> tampilkan terpilih & jangan dikirim ulang */
+    const myDate = (dR.myVotes && dR.myVotes[0] && dR.myVotes[0].option_id) || null;
+    const myTime = (tR.myVotes && tR.myVotes[0] && tR.myVotes[0].option_id) || null;
+    if (myDate) selDate = myDate;
+    if (myTime) selTime = myTime;
 
     const group = (title, ico, opts, res, sel, cb) => `
       <div class="eyebrow" style="margin-bottom:4px"><svg class="ico"><use href="assets/icons.svg?v=2#${ico}"></use></svg> ${title}</div>
@@ -721,13 +728,21 @@
       ${tO.length ? group('Pilih Jam Pelaksanaan', 'clock', tO, tR, selTime) : ''}
       <div class="vote-meta">
         <span>Total suara tanggal: ${dR.total} • jam: ${tR.total}</span>
+        ${dR.voted ? '<span class="gold">✓ Tanggal sudah tercatat</span>' : ''}
+        ${tR.voted ? '<span class="gold">✓ Jam sudah tercatat</span>' : ''}
       </div>
       <button class="btn btn-block" id="vfBtn"><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> Kirim Suara Saya</button>
       <p class="hint center">Suara terbanyak jadi referensi panitia menetapkan jadwal final.</p>`;
 
     el.querySelectorAll('.vgroup').forEach(g => {
       const type = g.dataset.vtype;
+      const locked = type === 'date' ? dR.voted : tR.voted;   /* sudah tercatat -> kunci */
       g.querySelectorAll('.vote-option').forEach(item => {
+        if (locked) {
+          item.classList.add('is-plain');
+          item.onclick = null;
+          return;
+        }
         const pick = () => {
           if (type === 'date') selDate = item.dataset.id; else selTime = item.dataset.id;
           g.querySelectorAll('.vote-option').forEach(x => x.classList.remove('selected'));
@@ -741,12 +756,19 @@
     el.querySelector('#vfBtn').onclick = async () => {
       const inp = el.querySelector('#vfKey');
       const idKey = (key || (inp ? inp.value : '') || '').trim();
-      if (dO.length && !selDate) return toast('Pilih dulu tanggalnya.', 'err');
-      if (tO.length && !selTime) return toast('Pilih dulu jam pelaksanaannya.', 'err');
+      /* kirim HANYA bagian yang belum tercatat — suara lama tidak dikirim ulang,
+         sehingga vote jam (waktu) tetap tersimpan walau tanggal sudah pernah dipilih */
+      const needDate = dO.length > 0 && !dR.voted;
+      const needTime = tO.length > 0 && !tR.voted;
+      if (!needDate && !needTime) return toast('Suara Anda sudah tercatat semua. Terima kasih!', 'ok');
+      if (needDate && !selDate) return toast('Pilih dulu tanggalnya.', 'err');
+      if (needTime && !selTime) return toast('Pilih dulu jam pelaksanaannya.', 'err');
       if (!idKey) return toast('Identitas voter belum tersedia — silakan masuk dengan akun kapten dulu.', 'err');
-      const r1 = await Store.addVote(selDate, idKey, 'date');
-      if (r1.error) return toast(r1.error, 'err');
-      if (tO.length) {
+      if (needDate) {
+        const r1 = await Store.addVote(selDate, idKey, 'date');
+        if (r1.error) return toast(r1.error, 'err');
+      }
+      if (needTime) {
         const r2 = await Store.addVote(selTime, idKey, 'time');
         if (r2.error) return toast(r2.error, 'err');
       }
@@ -815,11 +837,34 @@
   }
 
   /* ---------- init global ---------- */
+  /* ===== performa: prefetch halaman tujuan saat hover / sentuh link navigasi
+         -> pindah menu terasa cepat (browser sudah mengunduh halamannya) ===== */
+  const PREFETCHED = new Set();
+  function prefetchPage(href) {
+    if (!href || PREFETCHED.has(href)) return;
+    PREFETCHED.add(href);
+    const l = document.createElement('link');
+    l.rel = 'prefetch'; l.as = 'document'; l.href = href;
+    document.head.appendChild(l);
+  }
+  function setupPrefetch() {
+    const pick = e => {
+      const a = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      const href = a.getAttribute('href');
+      if (!href || href.charAt(0) === '#' || /^(https?:|mailto:|tel:)/.test(href)) return;
+      prefetchPage(href.split('#')[0]);
+    };
+    document.addEventListener('mouseover', pick, { passive: true });
+    document.addEventListener('touchstart', pick, { passive: true });
+  }
+
   function boot(active) {
     Store.init();
     Store.startLive();
     renderNav(active);
     renderAuthArea();
+    setupPrefetch();
     Store.onStoreChange(() => renderAuthArea());
     /* ikon tab + nama website ikut berubah saat admin menyimpan setelan */
     Store.onStoreChange(() => syncSiteIdentity());
