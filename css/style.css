@@ -1672,10 +1672,11 @@ footer .foot-links a:hover { color: var(--gold); }
 }
 
 /* ============================== 19. LATAR FOTO ARENA ============================== */
-/* foto: desktop = landscape, mobile = versi persegi (cover, selalu pas) */
+/* foto: desktop = landscape, mobile = versi persegi (cover, selalu pas)
+   ?v=2 -> perubahan foto tidak tersangkut di cache browser            */
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -3; pointer-events: none;
-  background: var(--ink) url('../assets/img/bg-desktop.jpg') center center / cover no-repeat;
+  background: var(--ink) url('../assets/img/bg-desktop.jpg?v=2') center center / cover no-repeat;
 }
 /* lapisan gelap: beranda lebih terang, menu lain lebih gelap */
 body::after {
@@ -1684,7 +1685,7 @@ body::after {
 }
 body.page-home::after { background: rgba(4, 6, 13, .58); }
 @media (max-width: 760px) {
-  body::before { background-image: url('../assets/img/bg-mobile.jpg'); }
+  body::before { background-image: url('../assets/img/bg-mobile.jpg?v=2'); }
 }
 
 /* ============================== 19. MENU AKUN & MODAL PROFIL ============================== */
@@ -1755,7 +1756,7 @@ body.page-home::after { background: rgba(4, 6, 13, .58); }
 .acct-item.danger .ico { color: #ff6b7f; }
 .acct-item.danger:hover, .acct-item.danger:focus-visible { background: rgba(244, 64, 92, .18); color: #ffc6cd; }
 .acct-sep { height: 1px; margin: 6px 6px; background: linear-gradient(90deg, rgba(148, 172, 226, .3), rgba(148, 172, 226, .06)); }
-.acct-backdrop { position: fixed; inset: 0; z-index: 145; background: rgba(2, 4, 10, .72); backdrop-filter: blur(3px); animation: acctFade .2s ease; }
+.acct-backdrop { position: fixed; inset: 0; z-index: 95; background: rgba(2, 4, 10, .72); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 @keyframes acctFade { from { opacity: 0; } to { opacity: 1; } }
 
 /* item "Akun" di navigasi bawah */

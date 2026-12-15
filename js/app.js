@@ -511,6 +511,17 @@
     document.body.appendChild(back);
     bindPwEye(back);
 
+    /* pengaman perangkat: bila animasi kartu macet (bug kompositorer beberapa HP),
+       paksa kartu tetap tampil setelah animasi seharusnya selesai */
+    setTimeout(() => {
+      const m = back.querySelector('.modal');
+      if (m && getComputedStyle(m).opacity === '0') {
+        m.style.animation = 'none';
+        m.style.opacity = '1';
+        m.style.transform = 'none';
+      }
+    }, 700);
+
     back.addEventListener('click', e => {
       if (e.target === back || e.target.closest('[data-close]')) closeProfileModal();
     });
