@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body class="page-admin">
 
@@ -418,12 +418,25 @@
 <div class="modal-back" id="addTeamBack" hidden>
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTeamTitle">
     <div class="modal-head">
-      <h3 id="addTeamTitle"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Buat Tim + Akun Kapten</h3>
+      <h3 id="addTeamTitle"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> <span id="atTitleTxt">Buat Tim + Akun Kapten</span></h3>
       <button type="button" class="modal-x" data-close aria-label="Tutup"><svg class="ico"><use href="assets/icons.svg?v=2#x"></use></svg></button>
     </div>
 
     <div id="atFormWrap">
-      <p class="hint" style="margin:-6px 0 14px">Anda membuatkan <b>akun login kapten</b> sekaligus <b>data tim lengkap</b> — kapten tinggal masuk memakai email / no. WA + sandi yang Anda berikan.</p>
+      <p class="hint" style="margin:-6px 0 12px">Pilih dulu yang ingin dibuat — <b>akun login kapten saja</b>, atau <b>akun + data tim lengkap</b> sekaligus.</p>
+
+      <!-- ===== PILIHAN MODE: 2 opsi ===== -->
+      <div class="at-mode" role="radiogroup" aria-label="Mode pembuatan">
+        <label class="at-mode-opt">
+          <input type="radio" name="atMode" value="account">
+          <span><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Akun Kapten Saja</span>
+        </label>
+        <label class="at-mode-opt">
+          <input type="radio" name="atMode" value="team" checked>
+          <span><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Akun + Tim</span>
+        </label>
+      </div>
+      <p class="hint" id="atModeHint" style="margin:-4px 0 14px"></p>
 
       <form class="form" id="addTeamForm" style="gap:12px">
         <div class="field">
@@ -452,6 +465,7 @@
           <span class="hint">Untuk kolom WA di daftar tim. Dikosongkan = otomatis memakai no. login bila login pakai WA.</span>
         </div>
 
+        <div id="atTeamSec">
         <div class="divider"></div>
 
         <div class="field">
@@ -487,8 +501,9 @@
           </select>
           <span class="hint">Event gratis? biarkan — status tetap bisa diubah kapan saja dari daftar tim.</span>
         </div>
+        </div><!-- /atTeamSec -->
 
-        <button class="btn btn-blue btn-block" type="submit" id="atSubmit"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Buat Akun Kapten &amp; Tim</button>
+        <button class="btn btn-blue btn-block" type="submit" id="atSubmit"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> <span id="atSubmitTxt">Buat Akun Kapten &amp; Tim</span></button>
       </form>
     </div>
 
@@ -497,12 +512,12 @@
       <div class="icon-wrap" style="width:66px;height:66px;margin:4px auto 14px;display:grid;place-items:center;color:#39d98a;background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
         <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#check"></use></svg>
       </div>
-      <h3 style="text-align:center">Akun Kapten &amp; Tim Berhasil Dibuat</h3>
+      <h3 style="text-align:center" id="atDoneTitle">Akun Kapten &amp; Tim Berhasil Dibuat</h3>
       <div class="panel mt-sm" style="padding:14px">
         <p class="hint" style="margin:0 0 8px">Sampaikan info login ini ke kapten:</p>
         <p style="margin:4px 0">Login: <b class="gold" id="atDoneLogin" style="word-break:break-all">—</b></p>
         <p style="margin:4px 0">Sandi: <b class="gold" id="atDonePass">—</b></p>
-        <p style="margin:4px 0">Tim: <b id="atDoneTeam">—</b></p>
+        <p style="margin:4px 0" id="atDoneTeamRow">Tim: <b id="atDoneTeam">—</b></p>
       </div>
       <div class="logo-actions mt-sm">
         <button class="btn btn-blue btn-sm" type="button" id="atCopy"><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Salin Info Login</button>
@@ -516,7 +531,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=10"></script>
+<script src="js/store.js?v=11"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=9"></script>
 <script>
@@ -1700,6 +1715,7 @@ function atOpen() {
   document.getElementById('atDone').hidden = true;
   document.getElementById('addTeamForm').reset();
   if (!document.getElementById('atMembers').children.length) atRenderMembers();
+  atApplyMode(); /* kembali ke mode bawaan: Akun + Tim */
   AT_LOGO = '';
   document.getElementById('atLogoPrev').innerHTML = AT_LOGO_ICON;
   document.getElementById('atLogoDel').classList.add('hidden');
@@ -1714,6 +1730,26 @@ function atGenPass() {
   return 'Fun' + Math.random().toString(36).slice(2, 7) + (10 + Math.floor(Math.random() * 90));
 }
 function atVal(id) { return (document.getElementById(id) || { value: '' }).value.trim(); }
+
+/* ===== mode pembuatan: 2 opsi (akun saja / akun + tim) ===== */
+const AT_MODE_HINTS = {
+  account: 'Hanya akun login kapten (nama, email/WA, sandi). Kapten bisa langsung masuk lalu mendaftarkan timnya sendiri lewat halaman Daftar.',
+  team: 'Akun login kapten + data tim lengkap (nama tim, logo, 5 anggota, status bayar) — semua jadi dalam satu langkah.'
+};
+function atMode() {
+  const r = document.querySelector('input[name="atMode"]:checked');
+  return r ? r.value : 'team';
+}
+function atApplyMode() {
+  const team = atMode() === 'team';
+  document.getElementById('atTeamSec').hidden = !team;
+  document.getElementById('atTeam').required = team; /* HTML5 validation ikut mode */
+  document.getElementById('atTitleTxt').textContent = team ? 'Buat Tim + Akun Kapten' : 'Buat Akun Kapten Saja';
+  document.getElementById('atSubmitTxt').textContent = team ? 'Buat Akun Kapten & Tim' : 'Buat Akun Kapten';
+  document.getElementById('atModeHint').textContent = team ? AT_MODE_HINTS.team : AT_MODE_HINTS.account;
+}
+document.querySelectorAll('input[name="atMode"]').forEach(r => r.addEventListener('change', atApplyMode));
+atApplyMode(); /* isi teks petunjuk sejak awal */
 
 document.getElementById('addTeamBtn').onclick = atOpen;
 document.getElementById('addTeamBack').addEventListener('click', e => {
@@ -1769,53 +1805,65 @@ atLogoFile.onchange = async () => {
 document.getElementById('addTeamForm').onsubmit = async (e) => {
   e.preventDefault();
   const btn = document.getElementById('atSubmit');
+  const withTeam = atMode() === 'team';
   const pass = document.getElementById('atPass').value;
   const members = AT_ROLES.map((r, i) => ({ role: r, nick: atVal('atNick' + i), mlid: atVal('atMlid' + i) }));
   btn.disabled = true;
-  btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Membuat akun &amp; tim…';
+  btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> ' +
+    (withTeam ? 'Membuat akun &amp; tim…' : 'Membuat akun kapten…');
   const res = await Store.adminCreateCaptain({
     fullName: atVal('atName'),
     ident: atVal('atIdent'),
     password: pass,
     captainPhone: atVal('atWa'),
+    withTeam,
     teamName: atVal('atTeam'),
     members,
     logo: AT_LOGO || null,
     paymentStatus: document.getElementById('atPay').value
   });
   btn.disabled = false;
-  btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Buat Akun Kapten &amp; Tim';
+  btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> <span id="atSubmitTxt">' +
+    (withTeam ? 'Buat Akun Kapten &amp; Tim' : 'Buat Akun Kapten') + '</span>';
   if (res.error) return App.toast(res.error, 'err');
 
   AT_LAST = {
     login: res.login || atVal('atIdent'),
     pass: pass,
-    team: atVal('atTeam'),
-    wa: atVal('atWa')
+    team: withTeam ? atVal('atTeam') : '',
+    wa: atVal('atWa'),
+    withTeam: withTeam
   };
+  document.getElementById('atDoneTitle').textContent = withTeam
+    ? 'Akun Kapten & Tim Berhasil Dibuat' : 'Akun Kapten Berhasil Dibuat';
   document.getElementById('atDoneLogin').textContent = AT_LAST.login;
   document.getElementById('atDonePass').textContent = AT_LAST.pass;
-  document.getElementById('atDoneTeam').textContent = AT_LAST.team;
+  document.getElementById('atDoneTeam').textContent = AT_LAST.team || '—';
+  document.getElementById('atDoneTeamRow').hidden = !withTeam;
   /* siapkan tombol chat WhatsApp ke kapten */
   const chat = document.getElementById('atWaChat');
   let waNum = '';
   const w = AT_LAST.wa.replace(/\D/g, '');
   if (w) waNum = w.startsWith('0') ? '62' + w.slice(1) : (w.startsWith('8') ? '62' + w : w);
   if (waNum) {
-    chat.href = App.waLink(waNum, 'Halo ' + atVal('atName') + ', akun kapten turnamen sudah dibuat. Login: ' + AT_LAST.login + ' | Sandi: ' + AT_LAST.pass);
+    chat.href = App.waLink(waNum,
+      'Halo ' + atVal('atName') + ', akun kapten turnamen sudah dibuat.' +
+      (withTeam ? ' Tim: ' + AT_LAST.team + '.' : '') +
+      ' Login: ' + AT_LAST.login + ' | Sandi: ' + AT_LAST.pass);
     chat.classList.remove('hidden');
   } else {
     chat.classList.add('hidden');
   }
   document.getElementById('atFormWrap').hidden = true;
   document.getElementById('atDone').hidden = false;
-  App.toast('Akun kapten & tim berhasil dibuat.', 'ok');
+  App.toast(withTeam ? 'Akun kapten & tim berhasil dibuat.' : 'Akun kapten berhasil dibuat.', 'ok');
   render(); /* segarkan daftar tim */
 };
 
 document.getElementById('atCopy').onclick = async () => {
   if (!AT_LAST) return;
-  const txt = 'Akun Kapten Turnamen\nLogin: ' + AT_LAST.login + '\nSandi: ' + AT_LAST.pass + '\nTim: ' + AT_LAST.team;
+  const txt = 'Akun Kapten Turnamen\nLogin: ' + AT_LAST.login + '\nSandi: ' + AT_LAST.pass +
+    (AT_LAST.team ? '\nTim: ' + AT_LAST.team : '');
   try {
     await navigator.clipboard.writeText(txt);
     App.toast('Info login disalin.', 'ok');

@@ -1476,12 +1476,14 @@
 
   async function adminCreateCaptain(payload) {
     payload = payload || {};
+    /* withTeam=false -> hanya akun login + profil kapten (tanpa tim/anggota) */
+    const withTeam = payload.withTeam !== false;
     const ident = normalizeIdent(payload.ident);
     if (!ident.kind) return { error: 'Email / No. WA login kapten tidak valid (contoh: nama@email.com atau 0812xxxxxxxx).' };
     const fullName = String(payload.fullName || '').trim();
     if (fullName.length < 2 || fullName.length > 40) return { error: 'Nama kapten harus 2-40 karakter.' };
     const teamName = String(payload.teamName || '').trim();
-    if (!teamName) return { error: 'Nama tim wajib diisi.' };
+    if (withTeam && !teamName) return { error: 'Nama tim wajib diisi.' };
     if (teamName.length > 40) return { error: 'Nama tim maksimal 40 karakter.' };
     const password = String(payload.password || '');
     if (password.length < 6) return { error: 'Kata sandi akun kapten minimal 6 karakter.' };
@@ -1497,8 +1499,10 @@
       if (mlid && (mlid.length < 4 || mlid.length > 15)) return { error: 'ID Mobile Legends anggota ke-' + (i + 1) + ' harus 4-15 digit angka.' };
       members.push({ role: String(r.role || ''), nick, mlid });
     }
-    if (!members[0].nick) return { error: 'Nickname Player 1 (kapten) wajib diisi.' };
-    if (!members.some(m => m.nick)) return { error: 'Isi minimal nickname 1 anggota.' };
+    if (withTeam) {
+      if (!members[0].nick) return { error: 'Nickname Player 1 (kapten) wajib diisi.' };
+      if (!members.some(m => m.nick)) return { error: 'Isi minimal nickname 1 anggota.' };
+    }
 
     const phoneRaw = String(payload.captainPhone || '').replace(/\D/g, '');
     let phone = '';
@@ -1517,7 +1521,7 @@
     if (mode === 'demo') {
       const em = identToEmail(ident);
       if (demo.users.some(u => u.email === em)) return { error: 'Email / No. WA ini sudah terdaftar.' };
-      if (demo.teams.some(t => t.team_name.toLowerCase() === teamName.toLowerCase() && (!t.event_id || t.event_id === evId))) {
+      if (withTeam && demo.teams.some(t => t.team_name.toLowerCase() === teamName.toLowerCase() && (!t.event_id || t.event_id === evId))) {
         return { error: 'Nama tim ini sudah dipakai di event aktif.' };
       }
       const user = {
@@ -1526,6 +1530,10 @@
         login_id: ident.value, password, full_name: fullName, role: 'captain'
       };
       demo.users.push(user);
+      if (!withTeam) {
+        saveDemo(); notify();
+        return { ok: true, accountOnly: true, login: ident.kind === 'phone' ? fmtPhonePretty(ident.value) : em };
+      }
       const team = Object.assign({
         id: uid(), captain_uid: user.id, team_name: teamName, captain_name: fullName,
         captain_phone: phone, members, logo: payload.logo || '', survey: {},
@@ -1572,6 +1580,11 @@
 
       /* baris profil — sama seperti pendaftaran kapten biasa */
       await c.from('profiles').upsert({ id: user.id, full_name: fullName, role: 'captain' });
+
+      /* mode "akun saja": selesai di sini — kapten bisa login, tim menyusul sendiri */
+      if (!withTeam) {
+        return { ok: true, accountOnly: true, login: ident.kind === 'phone' ? fmtPhonePretty(ident.value) : em };
+      }
 
       /* tim milik kapten baru (sesuai aturan RLS captain_uid = auth.uid()) */
       const { data: team, error: eTeam } = await c.from('teams').insert({
