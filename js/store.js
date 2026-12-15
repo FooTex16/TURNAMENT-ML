@@ -646,6 +646,33 @@
     return { ok: true, walkovers: w.changed || 0 };
   }
 
+  /* ===== hapus tim (panel admin) — slot di bracket jadi kosong (FK SET NULL),
+     akun kapten tetap ada sehingga bisa mendaftar ulang ===== */
+  async function deleteTeam(id) {
+    if (mode === 'demo') {
+      const i = demo.teams.findIndex(x => x.id === id);
+      if (i < 0) return { error: 'Tim tidak ditemukan.' };
+      const name = demo.teams[i].team_name;
+      demo.teams.splice(i, 1);
+      (demo.matches || []).forEach(m => {
+        if (m.team1_id === id) m.team1_id = null;
+        if (m.team2_id === id) m.team2_id = null;
+        if (m.winner_id === id) m.winner_id = null;
+      });
+      saveDemo();
+      notify();
+      return { ok: true, name: name };
+    }
+    try {
+      const { data: t, error: e1 } = await sb.from('teams').select('team_name').eq('id', id).maybeSingle();
+      if (e1) return { error: e1.message };
+      const { error } = await sb.from('teams').delete().eq('id', id);
+      if (error) return { error: error.message };
+      notify();
+      return { ok: true, name: t ? t.team_name : '' };
+    } catch (e) { return { error: e.message }; }
+  }
+
   /* kosongkan slot di babak berikutnya (bila tidak ada pengganti) */
   function clearParentSlot(matches, m) {
     const parent = matches.find(x => x.round_index === m.round_index + 1 &&
@@ -1664,7 +1691,7 @@
     isRegistrationOpen, activeEventId,
     listSurvey, saveSurveyQuestion, deleteSurveyQuestion, reorderSurvey, surveyResults,
     listVoters, setVoterBlock, fingerprint,
-    setTeamAbsent, applyWalkovers,
+    setTeamAbsent, applyWalkovers, deleteTeam,
     teamEditState, updateTeamProfile,
     normalizeIdent, identToEmail, fmtPhonePretty,
     findCaptain,

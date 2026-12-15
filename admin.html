@@ -531,7 +531,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=12"></script>
+<script src="js/store.js?v=13"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -1132,6 +1132,7 @@ function renderTeams() {
           ${t.payment_status !== 'rejected' && t.payment_status !== 'verified' ? `<button class="btn btn-red btn-sm" data-pay="${t.id}" data-status="rejected">Tolak</button>` : ''}
           ${t.payment_status !== 'unpaid' ? `<button class="btn btn-ghost btn-sm" data-pay="${t.id}" data-status="unpaid">Reset</button>` : ''}
           <button class="btn ${t.absent ? 'btn-blue' : 'btn-red'} btn-sm" data-absent="${t.id}" title="Tim berkehalangan -> lawan menang walkover otomatis">${t.absent ? 'Izinkan Ikut' : 'Tidak Ikut'}</button>
+          <button class="btn btn-ghost btn-sm" data-delteam="${t.id}" title="Hapus tim ini dari daftar" aria-label="Hapus tim ${App.esc(t.team_name)}"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg> Hapus</button>
         </div>
       </td>
     </tr>`;
@@ -1181,6 +1182,24 @@ function renderTeams() {
       const r = await Store.setPaymentStatus(b.dataset.pay, b.dataset.status);
       if (r.error) return App.toast(r.error, 'err');
       App.toast('Status pendaftaran diperbarui.', 'ok');
+      render();
+    };
+  });
+
+  /* hapus tim — konfirmasi dulu, lalu permanen dari daftar */
+  rows.querySelectorAll('[data-delteam]').forEach(b => {
+    b.onclick = async () => {
+      const t = TEAMS.find(x => x.id === b.dataset.delteam);
+      if (!t) return;
+      if (!confirm('Hapus tim "' + t.team_name + '"?\n\n'
+        + '• Tim & roster pemain dihapus permanen\n'
+        + '• Slot di papan pertandingan jadi kosong\n'
+        + '• Akun kapten tetap ada — bisa mendaftar ulang nanti\n\n'
+        + 'Lanjutkan menghapus?')) return;
+      b.disabled = true;
+      const r = await Store.deleteTeam(b.dataset.delteam);
+      if (r.error) { b.disabled = false; return App.toast(r.error, 'err'); }
+      App.toast('Tim "' + (r.name || t.team_name) + '" dihapus.', 'ok');
       render();
     };
   });
