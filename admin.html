@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-admin">
 
@@ -21,11 +21,32 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Command</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru panel admin) ===== -->
+<div id="skel" class="skel skel-admin" aria-hidden="true">
+  <div class="sk-wrap">
+    <div class="sk sk-line sm sk-w-30"></div>
+    <div class="sk sk-title"></div>
+    <div class="sk-row">
+      <div class="sk sk-stat" style="flex:1;min-width:140px"></div>
+      <div class="sk sk-stat" style="flex:1;min-width:140px"></div>
+      <div class="sk sk-stat" style="flex:1;min-width:140px"></div>
+      <div class="sk sk-stat" style="flex:1;min-width:140px"></div>
+    </div>
+    <div class="sk-tabs">
+      <div class="sk sk-tab"></div>
+      <div class="sk sk-tab"></div>
+      <div class="sk sk-tab"></div>
+      <div class="sk sk-tab"></div>
+      <div class="sk sk-tab"></div>
+    </div>
+    <div class="sk-box">
+      <div class="sk sk-line sk-w-45"></div>
+      <div class="sk sk-tr"></div>
+      <div class="sk sk-tr"></div>
+      <div class="sk sk-tr"></div>
+      <div class="sk sk-tr"></div>
+      <div class="sk sk-tr"></div>
+    </div>
   </div>
 </div>
 
@@ -35,7 +56,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small>Command Center</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -50,8 +71,8 @@
     </div>
 
     <div class="flex-between mb" data-reveal>
-      <span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#settings"></use></svg> Mode Admin</span>
-      <a href="bracket.html" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Papan Publik <svg class="ico"><use href="assets/icons.svg#external"></use></svg></a>
+      <span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#settings"></use></svg> Mode Admin</span>
+      <a href="bracket.html" class="btn btn-ghost btn-sm" target="_blank" rel="noopener">Papan Publik <svg class="ico"><use href="assets/icons.svg?v=2#external"></use></svg></a>
     </div>
 
     <!-- RINGKASAN -->
@@ -59,17 +80,17 @@
 
     <!-- TABS -->
     <div class="tabs" data-reveal>
-      <button class="tab active" data-tab="teams"><svg class="ico"><use href="assets/icons.svg#users"></use></svg> Tim &amp; Persetujuan <span class="badge badge-red tab-cnt hidden" id="tabFpCount">0</span></button>
-      <button class="tab" data-tab="agenda"><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Event &amp; Agenda</button>
-      <button class="tab" data-tab="survey"><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Survey</button>
-      <button class="tab" data-tab="matches"><svg class="ico"><use href="assets/icons.svg#sword"></use></svg> Jadwal &amp; Skor</button>
-      <button class="tab" data-tab="voting"><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Voting</button>
-      <button class="tab" data-tab="announce"><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Pengumuman</button>
-      <button class="tab" data-tab="data"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Data &amp; Excel</button>
-      <button class="tab" data-tab="site"><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Setelan Situs</button>
+      <button class="tab active" data-tab="teams"><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Tim &amp; Persetujuan <span class="badge badge-red tab-cnt hidden" id="tabFpCount">0</span></button>
+      <button class="tab" data-tab="agenda"><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Event &amp; Agenda</button>
+      <button class="tab" data-tab="survey"><svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Survey</button>
+      <button class="tab" data-tab="matches"><svg class="ico"><use href="assets/icons.svg?v=2#sword"></use></svg> Jadwal &amp; Skor</button>
+      <button class="tab" data-tab="voting"><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> Voting</button>
+      <button class="tab" data-tab="announce"><svg class="ico"><use href="assets/icons.svg?v=2#megaphone"></use></svg> Pengumuman</button>
+      <button class="tab" data-tab="data"><svg class="ico"><use href="assets/icons.svg?v=2#download"></use></svg> Data &amp; Excel</button>
+      <button class="tab" data-tab="site"><svg class="ico"><use href="assets/icons.svg?v=2#spark"></use></svg> Setelan Situs</button>
     </div>
     <p class="hint tabs-hint" id="tabsHint" hidden>
-      <svg class="ico"><use href="assets/icons.svg#list"></use></svg>
+      <svg class="ico"><use href="assets/icons.svg?v=2#list"></use></svg>
       Geser tab ke arah samping — masih ada menu lain di sebelah kanan.
     </p>
 
@@ -77,14 +98,14 @@
     <div class="tab-panel" id="panel-agenda">
       <div class="grid grid-2">
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Daftar Event</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#spark"></use></svg> Daftar Event</h3>
           <p class="hint">Event aktif menentukan data yang tampil di semua halaman. Status <b>Ditutup</b> = pendaftaran tim nonaktif, pengunjung hanya bisa melihat.</p>
           <div id="eventList" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
 
           <!-- ===== FORM UBAH EVENT ===== -->
           <div class="divider" id="evEditDivider" hidden></div>
           <form class="form" id="eventEditForm" hidden>
-            <h3 id="evEditTitle"><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Ubah Event</h3>
+            <h3 id="evEditTitle"><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Ubah Event</h3>
             <p class="hint">Informasi, hadiah &amp; nomor WA ini yang tampil di beranda untuk event tersebut.</p>
             <input type="hidden" id="eveId">
             <div class="field"><label>Nama Event</label><input id="eveName" required maxlength="60"></div>
@@ -102,13 +123,13 @@
               <select id="eveStatus"><option value="open">DIBUKA (bisa daftar)</option><option value="closed">DITUTUP (lihat saja)</option></select>
             </div>
             <div class="flex" style="gap:8px">
-              <button class="btn" style="flex:1"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan</button>
+              <button class="btn" style="flex:1"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan</button>
               <button type="button" class="btn btn-ghost" id="eveCancel">Batal</button>
             </div>
           </form>
 
           <div class="divider"></div>
-          <h3><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Event</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Tambah Event</h3>
           <form class="form mt-sm" id="eventForm">
             <div class="field"><label>Nama Event</label><input id="evName" placeholder="Contoh: FUN TURNAMEN FEBRUARI" required maxlength="60"></div>
             <div class="field"><label>Jadwal (WIB)</label><input type="datetime-local" id="evSchedule" required></div>
@@ -124,26 +145,26 @@
             <div class="field"><label>Status</label>
               <select id="evStatus"><option value="open">DIBUKA (bisa daftar)</option><option value="closed">DITUTUP (lihat saja)</option></select>
             </div>
-            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Event</button>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Tambah Event</button>
           </form>
         </div>
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Set Tanggal &amp; Jam Resmi</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Set Tanggal &amp; Jam Resmi</h3>
           <p class="hint">Dipakai untuk countdown beranda, kartu event, dan penguncian data tim di H-7.</p>
           <form class="form mt-sm" id="agendaForm">
             <div class="field">
-              <label><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Waktu Mulai Event (WIB)</label>
+              <label><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> Waktu Mulai Event (WIB)</label>
               <input type="datetime-local" id="agDate" required>
             </div>
-            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Agenda</button>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan Agenda</button>
           </form>
           <div class="divider"></div>
-          <button class="btn btn-ghost btn-block" id="agPreset"><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Pakai Tanggal Suara Terbanyak</button>
+          <button class="btn btn-ghost btn-block" id="agPreset"><svg class="ico"><use href="assets/icons.svg?v=2#spark"></use></svg> Pakai Tanggal Suara Terbanyak</button>
           <div class="mt-sm" id="agendaInfo"></div>
         </div>
       </div>
       <div class="panel mt">
-        <h3><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Referensi Hasil Voting</h3>
+        <h3><svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Referensi Hasil Voting</h3>
         <p class="hint">Suara terbanyak menjadi bahan pertimbangan — <b>tanggal resmi tetap Anda pilih manual</b> (bisa berbeda dari suara terbanyak, misal karena alasan teknis).</p>
         <div id="agendaVotes" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
       </div>
@@ -153,7 +174,7 @@
     <div class="tab-panel" id="panel-survey">
       <div class="grid grid-2">
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Pertanyaan Survey</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Pertanyaan Survey</h3>
           <p class="hint">Ditampilkan di form pendaftaran tim. <b>Tipe pilihan</b> muncul sebagai persentase; <b>tipe teks</b> tampil sebagai daftar jawaban.</p>
           <div id="surveyList" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
           <div class="divider"></div>
@@ -169,11 +190,11 @@
             </div>
             <div class="field" id="svOptWrap"><label>Opsi (pisahkan dengan koma)</label>
               <input id="svOpts" placeholder="Instagram, WhatsApp, Teman, Lainnya"></div>
-            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Pertanyaan</button>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Tambah Pertanyaan</button>
           </form>
         </div>
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Persentase Jawaban</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Persentase Jawaban</h3>
           <p class="hint">Dihitung dari seluruh tim yang sudah mendaftar pada event aktif.</p>
           <div id="surveyResults" class="form mt-sm" style="gap:16px"><p class="muted">Memuat…</p></div>
         </div>
@@ -187,7 +208,7 @@
       <div class="panel mb" id="fpPanel">
         <div class="flex-between">
           <div class="flex" style="gap:12px; align-items:flex-start">
-            <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg#bell"></use></svg>
+            <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg?v=2#bell"></use></svg>
             <div>
               <h3>Permintaan Lupa Password <span class="badge badge-red hidden" id="fpCount">0</span></h3>
               <p class="hint">Masuk otomatis dari halaman login (username ketua + email / no. WA). Setelah dibantu reset, <b>tandai selesai</b> — atau kirim password langsung lewat WhatsApp.</p>
@@ -198,7 +219,7 @@
         <div id="fpList" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
       </div>
 
-      <div class="flex-between mb">
+        <div class="flex-between mb">
         <div class="flex">
           <select id="filterPay" style="width:auto">
             <option value="">Semua status</option>
@@ -209,7 +230,10 @@
           </select>
           <span class="hint" id="teamCount"></span>
         </div>
-        <a href="#" id="waAll" class="btn btn-green btn-sm"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Grup WhatsApp</a>
+        <div class="flex" style="gap:8px; flex-wrap:wrap">
+          <button class="btn btn-blue btn-sm" id="addTeamBtn"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Buat Tim + Akun Kapten</button>
+          <a href="#" id="waAll" class="btn btn-green btn-sm"><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Grup WhatsApp</a>
+        </div>
       </div>
       <div class="table-wrap" data-reveal>
         <table class="tbl-teams">
@@ -226,13 +250,13 @@
       <div class="panel mb">
         <div class="flex-between">
           <div class="flex" style="gap:14px; align-items:flex-start">
-            <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg#sword"></use></svg>
+            <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg?v=2#sword"></use></svg>
             <div>
               <h3>Buat Bracket</h3>
               <p>Pohon pertandingan otomatis dari tim yang <b>sudah disetujui panitia</b> &amp; <b>tidak berstatus tidak ikut</b>. Susunan diacak, <b>bye disebar merata</b> supaya seadil mungkin.</p>
             </div>
           </div>
-          <button class="btn" id="genBracket"><svg class="ico"><use href="assets/icons.svg#refresh"></use></svg> Buat / Ulangi</button>
+          <button class="btn" id="genBracket"><svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Buat / Ulangi</button>
         </div>
       </div>
       <div id="matchList" class="grid" style="gap:14px"><p class="muted">Memuat…</p></div>
@@ -242,21 +266,21 @@
     <div class="tab-panel" id="panel-voting">
       <div class="grid grid-2">
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Hasil Voting</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Hasil Voting</h3>
           <div id="voteResult" class="form mt-sm" style="gap:10px"><p class="muted">Memuat…</p></div>
         </div>
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Opsi</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Tambah Opsi</h3>
           <form class="form mt-sm" id="voteOptForm">
             <div class="field"><label>Jenis Suara</label>
               <select id="voType"><option value="date">Tanggal</option><option value="time">Jam Pelaksanaan</option></select>
             </div>
             <div class="field"><label>Label</label><input id="voLabel" placeholder="Contoh: Sabtu, 27 Des 2026 / 19.00 WIB" required></div>
             <div class="field" id="voDateWrap"><label>Tanggal</label><input type="date" id="voDate"></div>
-            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Tambah Opsi</button>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Tambah Opsi</button>
           </form>
           <div class="divider"></div>
-          <h3><svg class="ico"><use href="assets/icons.svg#trash"></use></svg> Hapus Opsi</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg> Hapus Opsi</h3>
           <div id="voteOptList" class="form mt-sm" style="gap:8px"></div>
         </div>
       </div>
@@ -265,7 +289,7 @@
       <div class="panel mt">
         <div class="flex-between">
           <div>
-            <h3><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Identitas Voter &amp; Anti-Duplikat</h3>
+            <h3><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Identitas Voter &amp; Anti-Duplikat</h3>
             <p class="hint">Sistem menolak otomatis suara ganda (1 identitas + 1 device = 1 suara). Blokir identitas/device di sini bila ada kecurangan — mereka tidak akan bisa voting lagi.</p>
           </div>
           <span id="voterCount" class="badge badge-muted"></span>
@@ -278,16 +302,16 @@
     <div class="tab-panel" id="panel-announce">
       <div class="grid grid-2">
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Buat Pengumuman</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#megaphone"></use></svg> Buat Pengumuman</h3>
           <form class="form mt-sm" id="annForm">
             <div class="field"><label>Judul</label><input id="annTitle" placeholder="Judul pengumuman" required></div>
             <div class="field"><label>Isi</label><textarea id="annBody" rows="5" placeholder="Tulis pengumuman…" required></textarea></div>
             <label class="check-label small"><input type="checkbox" id="annChamp"> Tandai sebagai pengumuman JUARA</label>
-            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Terbitkan</button>
+            <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Terbitkan</button>
           </form>
         </div>
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#bell"></use></svg> Sudah Terbit</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#bell"></use></svg> Sudah Terbit</h3>
           <div class="announce mt-sm" id="annList" style="gap:12px"><p class="muted">Memuat…</p></div>
         </div>
       </div>
@@ -297,21 +321,21 @@
     <div class="tab-panel" id="panel-data">
       <div class="grid grid-2">
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Export ke Excel</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#download"></use></svg> Export ke Excel</h3>
           <p>Unduh seluruh data sebagai file <b>.xlsx</b> — siap dibuka di Excel / Google Sheets.</p>
           <div class="form mt-sm">
-            <button class="btn btn-block" data-export="teams"><svg class="ico"><use href="assets/icons.svg#users"></use></svg> Data Tim</button>
-            <button class="btn btn-blue btn-block" data-export="matches"><svg class="ico"><use href="assets/icons.svg#sword"></use></svg> Jadwal &amp; Hasil</button>
-            <button class="btn btn-green btn-block" data-export="votes"><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Hasil Voting</button>
-            <button class="btn btn-ghost btn-block" data-export="all"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Semua (1 file)</button>
+            <button class="btn btn-block" data-export="teams"><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Data Tim</button>
+            <button class="btn btn-blue btn-block" data-export="matches"><svg class="ico"><use href="assets/icons.svg?v=2#sword"></use></svg> Jadwal &amp; Hasil</button>
+            <button class="btn btn-green btn-block" data-export="votes"><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Hasil Voting</button>
+            <button class="btn btn-ghost btn-block" data-export="all"><svg class="ico"><use href="assets/icons.svg?v=2#download"></use></svg> Semua (1 file)</button>
           </div>
         </div>
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#settings"></use></svg> Mode Demo (lokal)</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#settings"></use></svg> Mode Demo (lokal)</h3>
           <p>Hanya muncul saat website berjalan tanpa Supabase. Mengembalikan data ke contoh awal.</p>
-          <button class="btn btn-red btn-block mt-sm" id="resetDemo"><svg class="ico"><use href="assets/icons.svg#refresh"></use></svg> Reset Data Demo</button>
+          <button class="btn btn-red btn-block mt-sm" id="resetDemo"><svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Reset Data Demo</button>
           <div class="divider"></div>
-          <h3><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Akses</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Akses</h3>
           <p>Admin = akun dengan role <b>admin</b> di Supabase. Di mode demo: <b>admin@turnamen.id / admin123</b>.</p>
         </div>
       </div>
@@ -321,7 +345,7 @@
     <div class="tab-panel" id="panel-site">
       <div class="grid grid-2">
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#spark"></use></svg> Ikon Website (Tab Browser)</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#spark"></use></svg> Ikon Website (Tab Browser)</h3>
           <p class="hint">Ikon kecil di sebelah judul halaman pada tab browser, tampil otomatis di <b>semua halaman</b>. Format gambar PNG / JPG / WebP / SVG, maksimal 2 MB — otomatis dikecilkan ke 128 px supaya ringan.</p>
 
           <div class="site-ico-row mt-sm">
@@ -334,21 +358,21 @@
 
           <div class="form mt-sm">
             <input type="file" id="siteIcoFile" class="file-input" accept="image/*" aria-label="Pilih gambar ikon website">
-            <label class="btn btn-block" for="siteIcoFile"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Unggah Gambar Ikon</label>
-            <button type="button" class="btn btn-red btn-block" id="siteIcoReset"><svg class="ico"><use href="assets/icons.svg#refresh"></use></svg> Kembalikan Ikon Bawaan</button>
+            <label class="btn btn-block" for="siteIcoFile"><svg class="ico"><use href="assets/icons.svg?v=2#download"></use></svg> Unggah Gambar Ikon</label>
+            <button type="button" class="btn btn-red btn-block" id="siteIcoReset"><svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Kembalikan Ikon Bawaan</button>
             <p class="hint">Gambar langsung tersimpan dan aktif begitu dipilih — tidak perlu menekan tombol simpan.</p>
           </div>
         </div>
 
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Nama Website</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Nama Website</h3>
           <p class="hint">Tampil di tab browser (setelah nama halaman) dan sebagai merek di navbar <b>semua halaman</b>. Contoh: <b>TURNAMEN ML</b>.</p>
           <form class="form mt-sm" id="siteForm">
             <div class="field">
               <label for="siteTitle">Nama Website</label>
               <input id="siteTitle" maxlength="40" placeholder="Turnamen ML" autocomplete="off" required>
             </div>
-            <button type="submit" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Nama Website</button>
+            <button type="submit" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan Nama Website</button>
           </form>
           <div class="divider"></div>
           <p class="hint">Setelan ikon &amp; nama ini disimpan bersama data website, sehingga berlaku untuk semua halaman dan semua pengunjung — termasuk setelah situs di-deploy.</p>
@@ -356,7 +380,7 @@
 
         <!-- ===== BIAYA PENDAFTARAN (gratis / bayar per tim) ===== -->
         <div class="panel">
-          <h3><svg class="ico"><use href="assets/icons.svg#wallet"></use></svg> Biaya Pendaftaran</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#wallet"></use></svg> Biaya Pendaftaran</h3>
           <p class="hint">Pilih apakah tim dikenai biaya saat mendaftar. Berlaku di <b>semua halaman</b>: beranda, pendaftaran, dashboard kapten, dan daftar tim di panel ini.</p>
 
           <form class="form mt-sm" id="entryForm">
@@ -372,7 +396,7 @@
               <input id="entryFee" inputmode="numeric" pattern="[0-9]*" placeholder="25000" autocomplete="off">
               <span class="hint" id="entryFeeHint">Nominal yang dibayar tiap tim untuk ikut turnamen.</span>
             </div>
-            <button type="submit" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Biaya Pendaftaran</button>
+            <button type="submit" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan Biaya Pendaftaran</button>
           </form>
 
           <div class="divider"></div>
@@ -390,12 +414,111 @@
   </div>
 </footer>
 
+<!-- ===== MODAL: BUAT TIM + AKUN KAPTIM (dibuat manual oleh admin) ===== -->
+<div class="modal-back" id="addTeamBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="addTeamTitle">
+    <div class="modal-head">
+      <h3 id="addTeamTitle"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Buat Tim + Akun Kapten</h3>
+      <button type="button" class="modal-x" data-close aria-label="Tutup"><svg class="ico"><use href="assets/icons.svg?v=2#x"></use></svg></button>
+    </div>
+
+    <div id="atFormWrap">
+      <p class="hint" style="margin:-6px 0 14px">Anda membuatkan <b>akun login kapten</b> sekaligus <b>data tim lengkap</b> — kapten tinggal masuk memakai email / no. WA + sandi yang Anda berikan.</p>
+
+      <form class="form" id="addTeamForm" style="gap:12px">
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Nama Lengkap Kapten *</label>
+          <input id="atName" required maxlength="40" placeholder="Contoh: Ahmad Fauzi" autocomplete="off" autocapitalize="words">
+        </div>
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#mail"></use></svg> Email / No. WA untuk MASUK *</label>
+          <input id="atIdent" required placeholder="nama@email.com atau 0812xxxxxxxx" inputmode="email" autocomplete="off" spellcheck="false">
+          <span class="hint">Identitas ini dipakai kapten login di halaman Masuk. Nomor WA otomatis disimpan format 628xxx.</span>
+        </div>
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#key"></use></svg> Kata Sandi Akun Kapten *</label>
+          <div class="pw-wrap">
+            <input id="atPass" type="password" required minlength="6" placeholder="Minimal 6 karakter" autocomplete="new-password">
+            <button type="button" class="pw-eye" data-eye="atPass" aria-label="Tampilkan kata sandi"><svg class="ico"><use href="assets/icons.svg?v=2#eye"></use></svg></button>
+          </div>
+          <div class="logo-actions" style="margin-top:8px">
+            <button type="button" class="btn btn-ghost btn-sm" id="atPassGen"><svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Acak Sandi</button>
+            <span class="hint">Catat sandi ini — berikan ke kapten lewat WhatsApp.</span>
+          </div>
+        </div>
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> No. WA Kapten (opsional)</label>
+          <input id="atWa" placeholder="0812xxxxxxxx" inputmode="tel" autocomplete="off">
+          <span class="hint">Untuk kolom WA di daftar tim. Dikosongkan = otomatis memakai no. login bila login pakai WA.</span>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Nama Tim *</label>
+          <input id="atTeam" required maxlength="40" placeholder="Contoh: RRQ Santri" autocomplete="off">
+        </div>
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg> Logo Tim (opsional)</label>
+          <div class="logo-pick">
+            <div class="logo-prev" id="atLogoPrev"><svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg></div>
+            <div class="logo-pick-txt">
+              <div class="logo-actions">
+                <button type="button" class="btn btn-blue btn-sm" id="atLogoBtn"><svg class="ico"><use href="assets/icons.svg?v=2#upload"></use></svg> Pilih Foto</button>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="atLogoDel"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg> Hapus</button>
+              </div>
+              <span class="hint" id="atLogoHint">JPG/PNG maks 5 MB — otomatis dikompres agar halaman tetap ringan.</span>
+            </div>
+            <input type="file" id="atLogoFile" accept="image/*" class="file-input">
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <span class="eyebrow" style="color:var(--gold)">Anggota Tim — 5 Pemain</span>
+        <div id="atMembers" class="form" style="gap:10px"></div>
+
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> Status Pembayaran (event berbayar)</label>
+          <select id="atPay">
+            <option value="unpaid">Menunggu konfirmasi</option>
+            <option value="reported">Sudah dikonfirmasi</option>
+            <option value="verified">Disetujui (lunas)</option>
+            <option value="rejected">Ditolak</option>
+          </select>
+          <span class="hint">Event gratis? biarkan — status tetap bisa diubah kapan saja dari daftar tim.</span>
+        </div>
+
+        <button class="btn btn-blue btn-block" type="submit" id="atSubmit"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Buat Akun Kapten &amp; Tim</button>
+      </form>
+    </div>
+
+    <!-- ringkasan sukses: info login untuk disampaikan ke kapten -->
+    <div id="atDone" hidden>
+      <div class="icon-wrap" style="width:66px;height:66px;margin:4px auto 14px;display:grid;place-items:center;color:#39d98a;background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
+        <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#check"></use></svg>
+      </div>
+      <h3 style="text-align:center">Akun Kapten &amp; Tim Berhasil Dibuat</h3>
+      <div class="panel mt-sm" style="padding:14px">
+        <p class="hint" style="margin:0 0 8px">Sampaikan info login ini ke kapten:</p>
+        <p style="margin:4px 0">Login: <b class="gold" id="atDoneLogin" style="word-break:break-all">—</b></p>
+        <p style="margin:4px 0">Sandi: <b class="gold" id="atDonePass">—</b></p>
+        <p style="margin:4px 0">Tim: <b id="atDoneTeam">—</b></p>
+      </div>
+      <div class="logo-actions mt-sm">
+        <button class="btn btn-blue btn-sm" type="button" id="atCopy"><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Salin Info Login</button>
+        <a class="btn btn-green btn-sm" id="atWaChat" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Chat Kapten</a>
+      </div>
+      <button class="btn btn-ghost btn-block mt-sm" type="button" data-close><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> Selesai</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('admin.html');
 const CFG = window.APP_CONFIG;
@@ -661,10 +784,10 @@ async function renderEvents() {
         Grup WA: ${ev.wa_group ? 'ada' : 'default config'}
       </div>
       <div class="flex mt-sm" style="gap:6px; flex-wrap:wrap">
-        ${isActive ? '' : `<button class="btn btn-blue btn-sm" data-activate="${ev.id}"><svg class="ico"><use href="assets/icons.svg#external"></use></svg> Jadikan Aktif</button>`}
+        ${isActive ? '' : `<button class="btn btn-blue btn-sm" data-activate="${ev.id}"><svg class="ico"><use href="assets/icons.svg?v=2#external"></use></svg> Jadikan Aktif</button>`}
         <button class="btn ${open ? 'btn-red' : 'btn-green'} btn-sm" data-toggle="${ev.id}">${open ? 'Tutup Pendaftaran' : 'Buka Pendaftaran'}</button>
-        <button class="btn btn-ghost btn-sm" data-editev="${ev.id}"><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Ubah</button>
-        <button class="btn btn-red btn-sm" data-delev="${ev.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+        <button class="btn btn-ghost btn-sm" data-editev="${ev.id}"><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Ubah</button>
+        <button class="btn btn-red btn-sm" data-delev="${ev.id}"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>
       </div>
     </div>`;
   }).join('');
@@ -708,7 +831,7 @@ async function renderEvents() {
     document.getElementById('eveWaGroup').value = ev.wa_group || '';
     document.getElementById('eveStatus').value = ev.status === 'closed' ? 'closed' : 'open';
     document.getElementById('evEditTitle').innerHTML =
-      '<svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Ubah Event: ' + App.esc(ev.name);
+      '<svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Ubah Event: ' + App.esc(ev.name);
     f.hidden = false;
     document.getElementById('evEditDivider').hidden = false;
     f.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -768,7 +891,7 @@ async function renderSurvey() {
     <div style="background:rgba(7,11,22,.9); border:1px solid rgba(148,172,226,.22); padding:11px 13px">
       <div class="flex-between">
         <b class="small">${App.esc(q.q)}</b>
-        <button class="btn btn-red btn-sm" data-delsv="${q.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+        <button class="btn btn-red btn-sm" data-delsv="${q.id}"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>
       </div>
       <div class="hint">${q.type === 'choice' ? 'Pilihan' : 'Teks bebas'}${q.required ? ' • wajib' : ''}${(q.options || []).length ? ' • ' + q.options.map(App.esc).join(' / ') : ''}</div>
     </div>`).join('') : '<p class="muted">Belum ada pertanyaan — form pendaftaran tampil tanpa survey.</p>';
@@ -960,11 +1083,14 @@ function renderTeams() {
     const cu = capUser(t);
     return `
     <tr>
-      <td data-label="Tim"><b>${App.esc(t.team_name)}</b>${t.absent ? ' <span class="badge badge-red" style="padding:1px 8px">Tidak Ikut</span>' : ''}<div class="hint">${App.fmtDate(t.created_at, false)}</div></td>
+      <td data-label="Tim"><div class="flex" style="gap:10px; align-items:center">${t.logo
+        ? `<img class="team-logo team-logo-sm" src="${App.esc(t.logo)}" alt="" loading="lazy">`
+        : `<span class="team-logo team-logo-sm team-logo-ph" aria-hidden="true"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg></span>`}
+        <span><b>${App.esc(t.team_name)}</b>${t.absent ? ' <span class="badge badge-red" style="padding:1px 8px">Tidak Ikut</span>' : ''}<div class="hint">${App.fmtDate(t.created_at, false)}</div></span></div></td>
       <td data-label="Kapten">
         <b>${App.esc(t.captain_name)}</b>
         ${cu ? `<div class="hint">${App.esc(cu.email)}</div>` : '<div class="hint">Akun peserta belum terhubung</div>'}
-        ${cu && cu.password ? `<button type="button" class="btn btn-ghost btn-sm" data-pw="${cu.id}"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lihat Sandi</button>` : ''}
+        ${cu && cu.password ? `<button type="button" class="btn btn-ghost btn-sm" data-pw="${cu.id}"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Lihat Sandi</button>` : ''}
       </td>
       <td data-label="WhatsApp"><a href="${App.waLink(t.captain_phone, 'Halo ' + t.captain_name + ', saya panitia turnamen.')} " target="_blank" rel="noopener" class="gold small">${App.esc(t.captain_phone)}</a></td>
       <td data-label="Roster" class="small muted">${t.members.map(m => App.esc(m.nick)).join(', ')}</td>
@@ -989,7 +1115,7 @@ function renderTeams() {
       const open = cell.querySelector('.pw-box');
       if (open) {
         open.remove();
-        b.innerHTML = '<svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lihat Sandi';
+        b.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Lihat Sandi';
         return;
       }
       const box = document.createElement('div');
@@ -997,7 +1123,7 @@ function renderTeams() {
       box.innerHTML = `<code class="pw-reveal">${App.esc(u.password)}</code>
         <button type="button" class="btn btn-ghost btn-sm" data-pwcopy>Salin</button>`;
       cell.appendChild(box);
-      b.innerHTML = '<svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Sembunyikan';
+      b.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Sembunyikan';
       box.querySelector('[data-pwcopy]').onclick = () =>
         copyText(u.password, 'Password ' + u.email + ' disalin.');
     };
@@ -1065,7 +1191,7 @@ async function renderPassReqs() {
       const pw = match && match.password ? match.password : '(password akan dibantu reset oleh admin)';
       const msg = 'Halo ' + r.username + ', panitia turnamen di sini. Terkait permintaan LUPA PASSWORD Anda — akun ' +
         r.username + ' password: ' + pw + '. Mohon jangan dibagikan ke siapa pun. Terima kasih.';
-      chat = `<a class="btn btn-green btn-sm" href="${App.waLink(r.ident_value, msg)}" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Chat WA</a>`;
+      chat = `<a class="btn btn-green btn-sm" href="${App.waLink(r.ident_value, msg)}" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Chat WA</a>`;
     }
     return `
     <div class="fp-item ${done ? 'is-done' : 'is-pending'}">
@@ -1113,7 +1239,7 @@ function renderMatches() {
   const box = document.getElementById('matchList');
   if (!MATCHES.length) {
     box.innerHTML = `<div class="panel center" style="padding:34px">
-      <svg class="ico ico-xl" style="color:var(--gold); width:46px; height:46px"><use href="assets/icons.svg#sword"></use></svg>
+      <svg class="ico ico-xl" style="color:var(--gold); width:46px; height:46px"><use href="assets/icons.svg?v=2#sword"></use></svg>
       <h3 class="mt-sm">Belum ada bracket</h3>
       <p class="mt-sm muted">Tekan "Buat / Ulangi Bracket" setelah tim yang disetujui mencukupi (min. 2).</p>
     </div>`;
@@ -1147,11 +1273,11 @@ function renderMatches() {
         </div>
         <div class="form-row mt-sm">
           <div class="field">
-            <label><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Jadwal (WIB)</label>
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Jadwal (WIB)</label>
             <input type="datetime-local" data-sch="${m.id}" value="${local}">
           </div>
           <div class="field">
-            <label><svg class="ico"><use href="assets/icons.svg#flag"></use></svg> Status</label>
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#flag"></use></svg> Status</label>
             <select data-st="${m.id}">
               <option value="waiting" ${m.status === 'waiting' ? 'selected' : ''}>Menunggu lawan</option>
               <option value="scheduled" ${m.status === 'scheduled' ? 'selected' : ''}>Terjadwal</option>
@@ -1167,10 +1293,10 @@ function renderMatches() {
             <input type="number" min="0" max="3" data-s2="${m.id}" value="${m.score2 ?? ''}"></div>
         </div>
         <div class="form-row mt-sm">
-          <div class="field"><label><svg class="ico"><use href="assets/icons.svg#key"></use></svg> Kode Room Party</label>
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#key"></use></svg> Kode Room Party</label>
             <input data-room="${m.id}" placeholder="Contoh: ML2026" value="${App.esc(room.room_code || '')}" autocomplete="off">
             <span class="hint" data-roomhint="${m.id}"></span></div>
-          <div class="field"><label><svg class="ico"><use href="assets/icons.svg#eye"></use></svg> Tampil ke kapten</label>
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#eye"></use></svg> Tampil ke kapten</label>
             <select data-pub="${m.id}">
               <option value="0" ${!room.published ? 'selected' : ''}>Tersembunyi</option>
               <option value="1" ${room.published ? 'selected' : ''}>TAMPILKAN di dashboard</option>
@@ -1178,15 +1304,15 @@ function renderMatches() {
         </div>
         <div class="flex mt-sm" style="justify-content:flex-end; gap:8px">
           <button class="btn btn-ghost btn-sm" data-stats="${m.id}" aria-expanded="false">
-            <svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Statistik Pemain${st ? ' ✓' : ''}
+            <svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Statistik Pemain${st ? ' ✓' : ''}
           </button>
-          <button class="btn btn-sm" data-save="${m.id}"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan</button>
+          <button class="btn btn-sm" data-save="${m.id}"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan</button>
         </div>
         <div class="stats-editor hidden" id="st-${m.id}">
           <div class="divider"></div>
           <p class="hint">Isi hasil <b>setiap game (kemenangan)</b> — kill, death, gold per pemain. Data tersimpan otomatis ke papan &amp; bisa diedit bila ada kesalahan input.</p>
           <div class="form-row">
-            <div class="field"><label><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Durasi Game (MM:SS)</label>
+            <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> Durasi Game (MM:SS)</label>
               <input data-dur="${m.id}" placeholder="12:45" value="${App.esc((st && st.duration) || '')}" autocomplete="off"></div>
           </div>
           ${[m.team1_id, m.team2_id].filter(Boolean).map(tid => {
@@ -1211,7 +1337,7 @@ function renderMatches() {
           }).join('')}
           <div class="flex mt-sm" style="justify-content:flex-end; gap:8px">
             <button class="btn btn-red btn-sm" data-stclear="${m.id}">Hapus</button>
-            <button class="btn btn-green btn-sm" data-stsave="${m.id}"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Statistik</button>
+            <button class="btn btn-green btn-sm" data-stsave="${m.id}"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan Statistik</button>
           </div>
         </div>
       </div>`;
@@ -1348,7 +1474,7 @@ async function renderVoting() {
       </div>`;
     }).join('') + `<p class="hint">Total suara: <b>${total}</b>${total ? ' • Terbanyak: ' + App.esc(opts.slice().sort((a, b) => (res.counts[b.id] || 0) - (res.counts[a.id] || 0))[0].label) : ''}</p>`
       : '<p class="hint">Belum ada opsi.</p>';
-    return `<div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#${ico}"></use></svg> ${title}</div>${body}`;
+    return `<div class="eyebrow"><svg class="ico"><use href="assets/icons.svg?v=2#${ico}"></use></svg> ${title}</div>${body}`;
   };
   box.innerHTML = section('Voting Tanggal', 'calendar', dO, dR) +
     '<div class="divider"></div>' +
@@ -1359,7 +1485,7 @@ async function renderVoting() {
   ol.innerHTML = opts.length ? opts.map(o =>
     `<div class="flex-between" style="background:rgba(7,11,22,.9); border:1px solid rgba(148,172,226,.22); padding:10px 13px">
        <span class="small"><span class="badge badge-muted" style="padding:1px 7px; margin-right:7px">${(o.type === 'time' ? 'Jam' : 'Tanggal')}</span>${App.esc(o.label)}</span>
-       <button class="btn btn-red btn-sm" data-delopt="${o.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+       <button class="btn btn-red btn-sm" data-delopt="${o.id}"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>
      </div>`).join('') : '<p class="hint">Belum ada opsi.</p>';
   ol.querySelectorAll('[data-delopt]').forEach(b => {
     b.onclick = async () => {
@@ -1408,7 +1534,7 @@ async function renderVoters() {
         <div class="flex" style="gap:6px">
           ${v.blocked ? '<span class="badge badge-red">DIBLOKIR</span>' : ''}
           <button class="btn ${v.blocked ? 'btn-green' : 'btn-red'} btn-sm" data-block="${v.fp ? 'fp' : 'key'}" data-val="${App.esc(v.fp || v.key)}">
-            <svg class="ico"><use href="assets/icons.svg#${v.blocked ? 'check' : 'lock'}"></use></svg>
+            <svg class="ico"><use href="assets/icons.svg?v=2#${v.blocked ? 'check' : 'lock'}"></use></svg>
             ${v.blocked ? 'Buka' : 'Blokir'}
           </button>
         </div>
@@ -1433,7 +1559,7 @@ async function renderAnnouncements() {
     <div class="announce-item">
       <div class="flex-between">
         <h4 style="font-size:20px">${a.is_champion ? '🏆 ' : ''}${App.esc(a.title)}</h4>
-        <button class="btn btn-red btn-sm" data-del="${a.id}"><svg class="ico"><use href="assets/icons.svg#trash"></use></svg></button>
+        <button class="btn btn-red btn-sm" data-del="${a.id}"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>
       </div>
       <p>${App.esc(a.body)}</p>
       <time>${App.fmtDate(a.created_at)}</time>
@@ -1530,6 +1656,162 @@ document.querySelectorAll('[data-export]').forEach(btn => {
   };
 });
 
+/* ===== BUAT TIM + AKUN KAPTIM (manual oleh admin) ===== */
+const AT_ROLES = ['Mid Laner', 'Gold Laner', 'EXP Laner', 'Roamer', 'Jungler'];
+let AT_LOGO = '';
+let AT_LAST = null; /* {login, pass, team, wa} untuk tombol salin/chat */
+
+function atRenderMembers() {
+  document.getElementById('atMembers').innerHTML = AT_ROLES.map((r, i) => `
+    <div class="member-box">
+      <div class="member-head">
+        <span>Player ${i + 1} — ${r}</span>
+        ${i === 0 ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#crown"></use></svg> Kapten</span>' : ''}
+      </div>
+      <div class="form-row">
+        <input id="atNick${i}" placeholder="Nickname in-game" maxlength="24" autocomplete="off">
+        <input id="atMlid${i}" placeholder="ID Mobile Legends (opsional)" inputmode="numeric" maxlength="15" autocomplete="off">
+      </div>
+    </div>`).join('');
+}
+
+const AT_LOGO_ICON = '<svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg>';
+const AT_LOGO_HINT = 'JPG/PNG maks 5 MB — otomatis dikompres agar halaman tetap ringan.';
+
+function atOpen() {
+  const back = document.getElementById('addTeamBack');
+  document.getElementById('atFormWrap').hidden = false;
+  document.getElementById('atDone').hidden = true;
+  document.getElementById('addTeamForm').reset();
+  if (!document.getElementById('atMembers').children.length) atRenderMembers();
+  AT_LOGO = '';
+  document.getElementById('atLogoPrev').innerHTML = AT_LOGO_ICON;
+  document.getElementById('atLogoDel').classList.add('hidden');
+  document.getElementById('atLogoHint').textContent = AT_LOGO_HINT;
+  document.getElementById('atPass').value = atGenPass();
+  back.hidden = false;
+  document.getElementById('atName').focus();
+}
+function atClose() { document.getElementById('addTeamBack').hidden = true; }
+
+function atGenPass() {
+  return 'Fun' + Math.random().toString(36).slice(2, 7) + (10 + Math.floor(Math.random() * 90));
+}
+function atVal(id) { return (document.getElementById(id) || { value: '' }).value.trim(); }
+
+document.getElementById('addTeamBtn').onclick = atOpen;
+document.getElementById('addTeamBack').addEventListener('click', e => {
+  if (e.target === document.getElementById('addTeamBack') || e.target.closest('[data-close]')) atClose();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.getElementById('addTeamBack').hidden) atClose();
+});
+/* mata password */
+document.querySelectorAll('#addTeamBack .pw-eye').forEach(btn => {
+  btn.onclick = () => {
+    const inp = document.getElementById(btn.getAttribute('data-eye'));
+    if (!inp) return;
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.classList.toggle('on', show);
+    btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+  };
+});
+document.getElementById('atPassGen').onclick = () => {
+  document.getElementById('atPass').value = atGenPass();
+  App.toast('Sandi baru diacak.', 'ok');
+};
+
+/* logo tim: diproses ringan di browser */
+const atLogoFile = document.getElementById('atLogoFile');
+document.getElementById('atLogoBtn').onclick = () => atLogoFile.click();
+document.getElementById('atLogoDel').onclick = () => {
+  AT_LOGO = '';
+  atLogoFile.value = '';
+  document.getElementById('atLogoPrev').innerHTML = AT_LOGO_ICON;
+  document.getElementById('atLogoDel').classList.add('hidden');
+  document.getElementById('atLogoHint').textContent = AT_LOGO_HINT;
+};
+atLogoFile.onchange = async () => {
+  const f = atLogoFile.files && atLogoFile.files[0];
+  if (!f) return;
+  const hint = document.getElementById('atLogoHint');
+  hint.textContent = 'Memproses foto… (dikecilkan otomatis)';
+  try {
+    const dataUrl = await App.compressImage(f, { max: 256, quality: 0.82 });
+    AT_LOGO = dataUrl;
+    document.getElementById('atLogoPrev').innerHTML = '<img alt="Logo tim" src="' + dataUrl + '">';
+    document.getElementById('atLogoDel').classList.remove('hidden');
+    hint.textContent = 'Logo siap — ' + Math.max(1, Math.round(dataUrl.length / 1024)) + ' KB (sudah dikompres).';
+  } catch (err) {
+    atLogoFile.value = '';
+    hint.textContent = (err && err.message) || 'Gambar gagal diproses.';
+    App.toast((err && err.message) || 'Gambar gagal diproses.', 'err');
+  }
+};
+
+document.getElementById('addTeamForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('atSubmit');
+  const pass = document.getElementById('atPass').value;
+  const members = AT_ROLES.map((r, i) => ({ role: r, nick: atVal('atNick' + i), mlid: atVal('atMlid' + i) }));
+  btn.disabled = true;
+  btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Membuat akun &amp; tim…';
+  const res = await Store.adminCreateCaptain({
+    fullName: atVal('atName'),
+    ident: atVal('atIdent'),
+    password: pass,
+    captainPhone: atVal('atWa'),
+    teamName: atVal('atTeam'),
+    members,
+    logo: AT_LOGO || null,
+    paymentStatus: document.getElementById('atPay').value
+  });
+  btn.disabled = false;
+  btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Buat Akun Kapten &amp; Tim';
+  if (res.error) return App.toast(res.error, 'err');
+
+  AT_LAST = {
+    login: res.login || atVal('atIdent'),
+    pass: pass,
+    team: atVal('atTeam'),
+    wa: atVal('atWa')
+  };
+  document.getElementById('atDoneLogin').textContent = AT_LAST.login;
+  document.getElementById('atDonePass').textContent = AT_LAST.pass;
+  document.getElementById('atDoneTeam').textContent = AT_LAST.team;
+  /* siapkan tombol chat WhatsApp ke kapten */
+  const chat = document.getElementById('atWaChat');
+  let waNum = '';
+  const w = AT_LAST.wa.replace(/\D/g, '');
+  if (w) waNum = w.startsWith('0') ? '62' + w.slice(1) : (w.startsWith('8') ? '62' + w : w);
+  if (waNum) {
+    chat.href = App.waLink(waNum, 'Halo ' + atVal('atName') + ', akun kapten turnamen sudah dibuat. Login: ' + AT_LAST.login + ' | Sandi: ' + AT_LAST.pass);
+    chat.classList.remove('hidden');
+  } else {
+    chat.classList.add('hidden');
+  }
+  document.getElementById('atFormWrap').hidden = true;
+  document.getElementById('atDone').hidden = false;
+  App.toast('Akun kapten & tim berhasil dibuat.', 'ok');
+  render(); /* segarkan daftar tim */
+};
+
+document.getElementById('atCopy').onclick = async () => {
+  if (!AT_LAST) return;
+  const txt = 'Akun Kapten Turnamen\nLogin: ' + AT_LAST.login + '\nSandi: ' + AT_LAST.pass + '\nTim: ' + AT_LAST.team;
+  try {
+    await navigator.clipboard.writeText(txt);
+    App.toast('Info login disalin.', 'ok');
+  } catch (err) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); App.toast('Info login disalin.', 'ok'); }
+    catch (e2) { App.toast('Gagal menyalin — salin manual.', 'err'); }
+    ta.remove();
+  }
+};
+
 /* ===== RESET DEMO ===== */
 document.getElementById('resetDemo').onclick = () => {
   if (Store.mode !== 'demo') return App.toast('Hanya berlaku di mode demo.', 'err');
@@ -1542,10 +1824,35 @@ document.getElementById('resetDemo').onclick = () => {
 /* ===== INIT ===== */
 (async () => {
   const auth = await App.requireAdmin();
-  if (!auth) return;
+  if (!auth) { App.skeletonDone(); return; }
   ME = auth;
-  render();
-  Store.onStoreChange(render);
+  await render().catch(() => {});
+  App.skeletonDone();
+  /* ---- RENDER OTOMATIS SAAT DATA BERUBAH (realtime / admin lain) ----
+     Debounce 220ms supaya perubahan beruntun tidak menumpuk (halaman tetap
+     ringan), dan TIDAK dirender ulang selama admin sedang mengetik di sebuah
+     form — begitu field ditinggalkan, data langsung tampil segar.          */
+  let renderTimer = null;
+  let renderQueued = false;
+  const isTyping = () => {
+    const el = document.activeElement;
+    if (!el || !/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
+    if (/^(checkbox|radio|button|submit|file)$/.test(el.type || '')) return false;
+    return !!el.closest('.tab-panel, form, .modal');
+  };
+  const scheduleRender = () => {
+    if (renderTimer) clearTimeout(renderTimer);
+    renderTimer = setTimeout(() => {
+      renderTimer = null;
+      if (isTyping()) { renderQueued = true; return; }
+      renderQueued = false;
+      render();
+    }, 220);
+  };
+  Store.onStoreChange(scheduleRender);
+  const flushIfIdle = () => { if (renderQueued && !isTyping()) scheduleRender(); };
+  document.addEventListener('focusout', flushIfIdle);
+  document.addEventListener('change', flushIfIdle);
   /* notifikasi awal: permintaan lupa password yang masih menunggu */
   try {
     const reqs = await Store.listPassRequests();

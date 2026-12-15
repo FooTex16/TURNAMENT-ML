@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-bracket">
 
@@ -21,11 +21,30 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Arena</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru papan pertandingan) ===== -->
+<div id="skel" class="skel skel-bracket" aria-hidden="true">
+  <div class="sk-wrap">
+    <div class="sk sk-line sm sk-w-30"></div>
+    <div class="sk sk-title"></div>
+    <div class="sk sk-line sk-w-45"></div>
+    <div class="sk-rounds">
+      <div class="sk-col">
+        <div class="sk sk-round-title"></div>
+        <div class="sk sk-match"></div>
+        <div class="sk sk-match"></div>
+      </div>
+      <div class="sk-col">
+        <div class="sk sk-round-title"></div>
+        <div class="sk sk-match"></div>
+        <div class="sk sk-match"></div>
+      </div>
+      <div class="sk-col">
+        <div class="sk sk-round-title"></div>
+        <div class="sk sk-match"></div>
+        <div class="sk sk-match"></div>
+      </div>
+    </div>
+    <div class="sk" style="height:150px"></div>
   </div>
 </div>
 
@@ -35,7 +54,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small>Championship Arena</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -46,7 +65,7 @@
   <div class="container">
     <div class="champion" id="championBox"></div>
     <div class="center mt">
-      <button class="btn btn-ghost btn-sm" id="dlChampion"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Unduh Banner Juara</button>
+      <button class="btn btn-ghost btn-sm" id="dlChampion"><svg class="ico"><use href="assets/icons.svg?v=2#download"></use></svg> Unduh Banner Juara</button>
     </div>
   </div>
 </section>
@@ -60,10 +79,10 @@
     </div>
 
     <div class="flex-between mb" data-reveal>
-      <span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> <span id="matchCountMemuat">—</span></span>
+      <span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> <span id="matchCountMemuat">—</span></span>
       <div class="flex">
-        <a href="pengumuman.html" class="btn btn-ghost btn-sm"><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Pengumuman</a>
-        <button class="btn btn-blue btn-sm" id="dlBracket"><svg class="ico"><use href="assets/icons.svg#download"></use></svg> Unduh PNG</button>
+        <a href="pengumuman.html" class="btn btn-ghost btn-sm"><svg class="ico"><use href="assets/icons.svg?v=2#megaphone"></use></svg> Pengumuman</a>
+        <button class="btn btn-blue btn-sm" id="dlBracket"><svg class="ico"><use href="assets/icons.svg?v=2#download"></use></svg> Unduh PNG</button>
       </div>
     </div>
 
@@ -82,10 +101,10 @@
       <!-- MODE TAMPILAN: DAFTAR (list) / PETA JALUR (graph) -->
       <div class="rtf-modes" id="rtfModes" role="tablist" aria-label="Mode tampilan Road To Final">
         <button type="button" class="rmode active" data-mode="list" role="tab" aria-selected="true">
-          <svg class="ico"><use href="assets/icons.svg#list"></use></svg> Daftar
+          <svg class="ico"><use href="assets/icons.svg?v=2#list"></use></svg> Daftar
         </button>
         <button type="button" class="rmode" data-mode="graph" role="tab" aria-selected="false">
-          <svg class="ico"><use href="assets/icons.svg#map"></use></svg> Peta Jalur
+          <svg class="ico"><use href="assets/icons.svg?v=2#map"></use></svg> Peta Jalur
         </button>
       </div>
 
@@ -105,11 +124,11 @@
           </div>
         </div>
         <div class="graph-bar">
-          <span class="hint"><svg class="ico"><use href="assets/icons.svg#map"></use></svg> Seret peta untuk menjelajah • tekan + / − untuk zoom</span>
+          <span class="hint"><svg class="ico"><use href="assets/icons.svg?v=2#map"></use></svg> Seret peta untuk menjelajah • tekan + / − untuk zoom</span>
           <span class="graph-zoom">
             <button type="button" class="gbtn" id="gMinus" aria-label="Perkecil tampilan">−</button>
             <button type="button" class="gbtn" id="gPlus" aria-label="Perbesar tampilan">+</button>
-            <button type="button" class="gbtn gbtn-wide" id="gFit"><svg class="ico"><use href="assets/icons.svg#target"></use></svg> Fit</button>
+            <button type="button" class="gbtn gbtn-wide" id="gFit"><svg class="ico"><use href="assets/icons.svg?v=2#target"></use></svg> Fit</button>
           </span>
         </div>
       </div>
@@ -184,9 +203,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('bracket.html');
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -201,6 +220,11 @@ function teamName(id) {
   if (!id) return null;
   const t = TEAMS.find(x => x.id === id);
   return t ? t.team_name : null;
+}
+function teamLogo(id) {
+  if (!id) return '';
+  const t = TEAMS.find(x => x.id === id);
+  return t && t.logo ? t.logo : '';
 }
 
 /* kartu pertandingan — dipakai mode Daftar & mode Peta */
@@ -221,6 +245,8 @@ function matchInnerHTML(m, r, totalRounds) {
   };
   const s1 = sc(m.team1_id, m.team2_id);
   const s2 = sc(m.team2_id, m.team1_id);
+  const lg1 = teamLogo(m.team1_id);
+  const lg2 = teamLogo(m.team2_id);
   const isFinal = r === totalRounds - 1;
   return `
       <div class="match ${m.status === 'live' ? 'is-live' : ''} ${m.status === 'finished' ? 'is-finished' : ''} ${isFinal ? 'is-final' : ''}">
@@ -234,10 +260,12 @@ function matchInnerHTML(m, r, totalRounds) {
         </div>
         <div class="m-body">
           <div class="m-team ${cls1}">
+            ${lg1 ? `<img class="t-logo" src="${App.esc(lg1)}" alt="" loading="lazy">` : ''}
             <span class="t-name">${t1 ? App.esc(t1) : 'TBD'}</span>
             <span class="t-score">${s1}</span>
           </div>
           <div class="m-team ${cls2}">
+            ${lg2 ? `<img class="t-logo" src="${App.esc(lg2)}" alt="" loading="lazy">` : ''}
             <span class="t-name">${t2 ? App.esc(t2) : 'TBD'}</span>
             <span class="t-score">${s2}</span>
           </div>
@@ -249,7 +277,7 @@ function matchInnerHTML(m, r, totalRounds) {
 function trophyInnerHTML(champ) {
   return `
     <div class="trophy-inner">
-      <div class="cup"><svg class="ico ico-xl" style="width:44px;height:44px"><use href="assets/icons.svg#trophy"></use></svg></div>
+      <div class="cup"><svg class="ico ico-xl" style="width:44px;height:44px"><use href="assets/icons.svg?v=2#trophy"></use></svg></div>
       <b>${champ ? App.esc(champ) : 'TBA'}</b>
       <span>${champ ? 'JUARA TURNAMEN' : 'MENUNGGU FINAL'}</span>
     </div>`;
@@ -706,7 +734,7 @@ function renderRoundStats(matches, r) {
       `</div>`;
   }
   if (!hasStats) {
-    detail += `<p class="hint mt-sm"><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Statistik pemain babak ini belum diinput panitia — muncul otomatis setelah diinput.</p>`;
+    detail += `<p class="hint mt-sm"><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> Statistik pemain babak ini belum diinput panitia — muncul otomatis setelah diinput.</p>`;
   }
   document.getElementById('rsDetail').innerHTML = detail;
 }
@@ -763,7 +791,7 @@ function renderChampion(matches) {
 
   document.getElementById('championBox').innerHTML = `
     <div class="crown-label">Fun Tournament • Champion</div>
-    <div class="cup"><svg class="ico" style="width:70px;height:70px; stroke-width:1.2"><use href="assets/icons.svg#trophy"></use></svg></div>
+    <div class="cup"><svg class="ico" style="width:70px;height:70px; stroke-width:1.2"><use href="assets/icons.svg?v=2#trophy"></use></svg></div>
     <h2>${App.esc(champ)}</h2>
     <div class="runner">Runner-up: <b>${App.esc(runner || '—')}</b> ${score ? '• Skor akhir ' + score : ''}</div>`;
   sec.style.display = 'block';
@@ -776,10 +804,10 @@ async function loadAnnouncements() {
   if (!list.length) { box.innerHTML = '<p class="muted">Belum ada pengumuman.</p>'; return; }
   box.innerHTML = list.map((a, i) => `
     <div class="announce-item ${i === 0 ? 'featured' : ''}" data-reveal>
-      ${a.is_champion ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Juara</span>' : ''}
+      ${a.is_champion ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Juara</span>' : ''}
       <h4>${App.esc(a.title)}</h4>
       <p>${App.esc(a.body)}</p>
-      <time><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> ${App.fmtDate(a.created_at)}</time>
+      <time><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> ${App.fmtDate(a.created_at)}</time>
     </div>`).join('');
 }
 
@@ -795,7 +823,7 @@ async function loadAll() {
   loadAnnouncements();
   applyRtfMode({ resetView: false });   /* mode peta ikut diperbarui (view tetap) */
 }
-loadAll();
+loadAll().catch(() => {}).finally(() => App.skeletonDone());
 Store.onStoreChange(loadAll);
 
 /* ---------- unduh PNG untuk Instagram ---------- */

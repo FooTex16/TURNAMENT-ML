@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-vote">
 
@@ -20,11 +20,28 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Voting</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru halaman voting) ===== -->
+<div id="skel" class="skel skel-voting" aria-hidden="true">
+  <div class="sk-wrap" style="max-width:720px">
+    <div class="sk sk-line sm sk-w-30"></div>
+    <div class="sk sk-title"></div>
+    <div class="sk sk-line sk-w-75"></div>
+    <div class="sk sk-line sk-w-60"></div>
+    <div class="sk sk-official"></div>
+    <div class="sk-box">
+      <div class="sk-row">
+        <div class="sk sk-line lg sk-w-30"></div>
+        <div class="sk" style="width:130px;height:40px"></div>
+      </div>
+      <div class="sk sk-opt"></div>
+      <div class="sk sk-opt"></div>
+      <div class="sk sk-opt"></div>
+      <div class="sk sk-opt"></div>
+    </div>
+    <div class="sk-box">
+      <div class="sk sk-line lg sk-w-45"></div>
+      <div class="sk sk-line sk-w-75"></div>
+    </div>
   </div>
 </div>
 
@@ -34,7 +51,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small>Online Tournament</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -57,7 +74,7 @@
       <div class="flex-between">
         <div class="flex" style="gap:14px">
           <div class="icon-wrap" style="width:52px;height:52px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(160deg,rgba(243,197,82,.16),rgba(243,197,82,.03));border:1px solid rgba(243,197,82,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-            <svg class="ico ico-lg"><use href="assets/icons.svg#calendar"></use></svg>
+            <svg class="ico ico-lg"><use href="assets/icons.svg?v=2#calendar"></use></svg>
           </div>
           <div>
             <div class="eyebrow" style="font-size:13px">Tanggal Resmi Turnamen</div>
@@ -65,7 +82,7 @@
             <p class="muted small">Ditetapkan panitia berdasarkan hasil voting — countdown beranda mengikuti tanggal ini.</p>
           </div>
         </div>
-        <a href="bracket.html" class="btn btn-ghost btn-sm">Papan <svg class="ico"><use href="assets/icons.svg#external"></use></svg></a>
+        <a href="bracket.html" class="btn btn-ghost btn-sm">Papan <svg class="ico"><use href="assets/icons.svg?v=2#external"></use></svg></a>
       </div>
     </div>
 
@@ -73,24 +90,24 @@
     <div class="panel" data-reveal="scale">
       <div class="flex-between mb-sm">
         <h3 style="font-family:var(--display); text-transform:uppercase; letter-spacing:1.6px; font-size:22px">Suara Masuk</h3>
-        <a href="daftar.html" class="btn btn-blue btn-sm"><svg class="ico"><use href="assets/icons.svg#users"></use></svg> Daftar Tim</a>
+        <a href="daftar.html" class="btn btn-blue btn-sm"><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Daftar Tim</a>
       </div>
       <div id="voteResults" class="form" style="gap:12px"><p class="muted">Memuat hasil…</p></div>
-      <p class="hint center mt-sm"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Satu identitas &amp; satu device hanya dihitung sekali — sistem otomatis menolak suara ganda.</p>
+      <p class="hint center mt-sm"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Satu identitas &amp; satu device hanya dihitung sekali — sistem otomatis menolak suara ganda.</p>
     </div>
 
     <div class="panel mt" data-reveal>
       <div class="flex-between">
         <div class="flex" style="gap:14px">
           <div class="icon-wrap" style="width:52px;height:52px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(160deg,rgba(243,197,82,.16),rgba(243,197,82,.03));border:1px solid rgba(243,197,82,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-            <svg class="ico ico-lg"><use href="assets/icons.svg#megaphone"></use></svg>
+            <svg class="ico ico-lg"><use href="assets/icons.svg?v=2#megaphone"></use></svg>
           </div>
           <div>
             <h3 style="font-family:var(--display);text-transform:uppercase;letter-spacing:1.6px;font-size:22px">Jadwal Final Diumumkan</h3>
             <p class="muted small">Panitia menetapkan tanggal resmi dari hasil voting, lalu mengumumkannya di halaman ini &amp; grup WA.</p>
           </div>
         </div>
-        <a href="pengumuman.html" class="btn btn-ghost btn-sm">Pengumuman <svg class="ico"><use href="assets/icons.svg#external"></use></svg></a>
+        <a href="pengumuman.html" class="btn btn-ghost btn-sm">Pengumuman <svg class="ico"><use href="assets/icons.svg?v=2#external"></use></svg></a>
       </div>
     </div>
   </div>
@@ -109,16 +126,15 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('voting.html');
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* hasil suara (tanggal + jam) — halaman ini tidak menerima suara */
-function loadVotes() { App.renderVoteResults(document.getElementById('voteResults')); }
-loadVotes();
+function loadVotes() { return App.renderVoteResults(document.getElementById('voteResults')); }
 Store.onStoreChange(loadVotes);
 
 /* tanggal resmi dari admin (jika sudah ditetapkan) */
@@ -129,8 +145,13 @@ async function loadOfficialDate() {
   document.getElementById('officialDate').textContent = App.fmtDate(s.event_date);
   box.classList.remove('hidden');
 }
-loadOfficialDate();
 Store.onStoreChange(loadOfficialDate);
+
+/* panggilan pertama: skeleton ditutup setelah kedua blok data tampil */
+Promise.resolve()
+  .then(() => loadVotes()).catch(() => {})
+  .then(() => loadOfficialDate()).catch(() => {})
+  .finally(() => App.skeletonDone());
 </script>
 </body>
 </html>

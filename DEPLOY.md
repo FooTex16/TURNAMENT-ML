@@ -167,6 +167,7 @@ alter table public.teams add column if not exists absent_note text default '';
 alter table public.teams add column if not exists absent_at timestamptz;
 alter table public.teams add column if not exists name_last_edit timestamptz;
 alter table public.teams add column if not exists name_edit_log jsonb not null default '[]'::jsonb;
+alter table public.teams add column if not exists logo text;   -- logo tim (foto sudah dikompres di browser)
 
 -- ---------- 3. KOLOM BARU: OPSI VOTING ----------
 -- vote_date dibuat nullable karena opsi tipe 'time' (jam) tidak punya tanggal

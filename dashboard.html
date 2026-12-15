@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-dash">
 
@@ -21,11 +21,23 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Dashboard</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru dashboard kapten) ===== -->
+<div id="skel" class="skel skel-dash" aria-hidden="true">
+  <div class="sk-wrap">
+    <div class="sk sk-line sm sk-w-30"></div>
+    <div class="sk sk-title"></div>
+    <div class="sk sk-status"></div>
+    <div class="grid grid-2">
+      <div class="sk sk-mem"></div>
+      <div class="sk sk-mem"></div>
+      <div class="sk sk-mem"></div>
+      <div class="sk sk-mem"></div>
+    </div>
+    <div class="sk-row">
+      <div class="sk sk-btn"></div>
+      <div class="sk sk-btn"></div>
+    </div>
+    <div class="sk" style="height:170px"></div>
   </div>
 </div>
 
@@ -35,7 +47,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small> Captain Console</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -50,8 +62,8 @@
     </div>
 
     <div class="flex-between mb" data-reveal>
-      <span class="badge badge-blue"><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Mode Kapten</span>
-      <a href="bracket.html" class="btn btn-ghost btn-sm"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Papan Pertandingan</a>
+      <span class="badge badge-blue"><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Mode Kapten</span>
+      <a href="bracket.html" class="btn btn-ghost btn-sm"><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Papan Pertandingan</a>
     </div>
 
     <div id="content" data-reveal><p class="muted">Memuat…</p></div>
@@ -71,9 +83,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('dashboard.html');
 const CFG = window.APP_CONFIG;
@@ -104,11 +116,11 @@ async function render() {
     box.innerHTML = `
       <div class="panel center" style="padding:46px 24px">
         <div class="icon-wrap" style="width:66px;height:66px;margin:0 auto 16px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(160deg,rgba(243,197,82,.16),rgba(243,197,82,.03));border:1px solid rgba(243,197,82,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-          <svg class="ico ico-xl"><use href="assets/icons.svg#shield"></use></svg>
+          <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#shield"></use></svg>
         </div>
         <h3>Anda belum memiliki tim</h3>
         <p class="mt-sm muted">Lengkapi pendaftaran tim untuk ikut Fun Tournament — ${paidMode ? 'biaya <b class="gold">' + feeTxt + '</b> per tim.' : 'gratis tanpa biaya.'}</p>
-        <a href="daftar.html" class="btn mt"><svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Daftar Sekarang</a>
+        <a href="daftar.html" class="btn mt"><svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Daftar Sekarang</a>
       </div>`;
     return;
   }
@@ -138,7 +150,7 @@ async function render() {
             ${App.matchBadge(m.status)}
           </div>
           <h3 class="mt-sm" style="font-size:26px">${m.score1 != null ? `<span class="gold">${m.score1}</span> – <span class="gold">${m.score2}</span>` : 'VS'} ${opp ? 'Melawan <b class="gold">' + App.esc(opp) + '</b>' : '<span class="muted">Menunggu lawan</span>'}</h3>
-          <p class="muted small"><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> ${App.fmtDate(m.scheduled_at)}</p>
+          <p class="muted small"><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> ${App.fmtDate(m.scheduled_at)}</p>
         </div>
         <div style="text-align:right">
           ${m.status === 'finished'
@@ -148,17 +160,17 @@ async function render() {
       </div>
       ${showRoom ? `
         <div class="divider"></div>
-        <div class="eyebrow" style="font-size:13px"><svg class="ico"><use href="assets/icons.svg#key"></use></svg> Kode Room Party</div>
+        <div class="eyebrow" style="font-size:13px"><svg class="ico"><use href="assets/icons.svg?v=2#key"></use></svg> Kode Room Party</div>
         <div class="room-code mt-sm">${App.esc(room.room_code)}</div>
         <p class="hint center mt-sm">Bagikan ke 4 anggota lainnya. Room dibuka panitia menjelang waktu pertandingan.</p>
       ` : (m.scheduled_at && m.status !== 'finished' ? `
         <div class="divider"></div>
-        <p class="hint"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Kode room <b>belum dibuka</b> panitia — pantau halaman ini menjelang jadwal.</p>` : '')}
+        <p class="hint"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Kode room <b>belum dibuka</b> panitia — pantau halaman ini menjelang jadwal.</p>` : '')}
     </div>`;
   }).join('') : `
     <div class="panel center" style="padding:40px 24px">
       <div class="icon-wrap" style="width:64px;height:64px;margin:0 auto 14px;display:grid;place-items:center;color:var(--blue);background:linear-gradient(160deg,rgba(79,168,255,.16),rgba(79,168,255,.03));border:1px solid rgba(79,168,255,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-        <svg class="ico ico-xl"><use href="assets/icons.svg#calendar"></use></svg>
+        <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#calendar"></use></svg>
       </div>
       <h3>Belum ada jadwal</h3>
       <p class="mt-sm muted">Jadwal pertandingan muncul setelah tim disetujui panitia dan bracket dibuat admin.</p>
@@ -179,7 +191,7 @@ async function render() {
       <div class="flex-between">
         <div class="flex" style="gap:16px; align-items:center">
           <div style="width:56px;height:56px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(160deg,rgba(243,197,82,.18),rgba(243,197,82,.04));border:1px solid rgba(243,197,82,.45);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-            <svg class="ico ico-lg"><use href="assets/icons.svg#key"></use></svg>
+            <svg class="ico ico-lg"><use href="assets/icons.svg?v=2#key"></use></svg>
           </div>
           <div>
             <div class="eyebrow" style="font-size:13px">Kode Room Party • Babak ${latestRoom.round_index + 1}${opp ? ' vs ' + App.esc(opp) : ''}</div>
@@ -187,7 +199,7 @@ async function render() {
             <div class="hint mt-sm">${latestRoom.scheduled_at ? App.fmtDate(latestRoom.scheduled_at) : 'Jadwal menyusul'} • Bagikan ke anggota Anda.</div>
           </div>
         </div>
-        <button class="btn btn-blue btn-sm" id="copyRoom"><svg class="ico"><use href="assets/icons.svg#copy"></use></svg> Salin</button>
+        <button class="btn btn-blue btn-sm" id="copyRoom"><svg class="ico"><use href="assets/icons.svg?v=2#copy"></use></svg> Salin</button>
       </div>
     </div>`;
   })() : '';
@@ -200,14 +212,14 @@ async function render() {
       ? 'Nama tim boleh diubah — <b>sisa 1x edit dalam 3 hari</b> terhitung sejak perubahan terakhir.'
       : 'Nama tim sudah diubah 1x dalam 3 hari — bisa lagi dalam <b>' + Math.ceil(editState.nameRemain / 3600000) + ' jam</b>.');
   const lockInfo = editState.locked ? '' :
-    `<div class="hint"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Semua data tim terkunci otomatis mulai <b>${App.fmtDate(editState.lockAt, false)}</b> (H-7).</div>`;
+    `<div class="hint"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Semua data tim terkunci otomatis mulai <b>${App.fmtDate(editState.lockAt, false)}</b> (H-7).</div>`;
 
   box.innerHTML = `
     ${roomCardHTML}
     <!-- STATUS TIM -->
     <div class="grid grid-2 mb">
       <div class="status-card">
-        <span class="big">${isVerified ? '<svg class="ico ico-lg"><use href="assets/icons.svg#check"></use></svg>' : team.payment_status === 'reported' ? '<svg class="ico ico-lg"><use href="assets/icons.svg#clock"></use></svg>' : '<svg class="ico ico-lg"><use href="assets/icons.svg#flag"></use></svg>'}</span>
+        <span class="big">${isVerified ? '<svg class="ico ico-lg"><use href="assets/icons.svg?v=2#check"></use></svg>' : team.payment_status === 'reported' ? '<svg class="ico ico-lg"><use href="assets/icons.svg?v=2#clock"></use></svg>' : '<svg class="ico ico-lg"><use href="assets/icons.svg?v=2#flag"></use></svg>'}</span>
         <div>
           <div class="small muted">Status Pendaftaran</div>
           ${App.payBadge(team.payment_status, paidMode)}
@@ -215,7 +227,9 @@ async function render() {
         </div>
       </div>
       <div class="status-card">
-        <span class="big"><svg class="ico ico-lg"><use href="assets/icons.svg#trophy"></use></svg></span>
+        <span class="big">${team.logo
+          ? `<img class="team-logo team-logo-sm" src="${App.esc(team.logo)}" alt="Logo ${App.esc(team.team_name)}">`
+          : '<svg class="ico ico-lg"><use href="assets/icons.svg?v=2#trophy"></use></svg>'}</span>
         <div>
           <div class="small muted">Tim Anda</div>
           <b style="font-size:19px; font-family:var(--display); letter-spacing:1.4px; text-transform:uppercase">${App.esc(team.team_name)}</b>
@@ -228,15 +242,15 @@ async function render() {
     <div class="panel mb" data-reveal>
       <div class="flex-between">
         <div class="flex" style="gap:14px; align-items:flex-start">
-          <svg class="ico ico-lg" style="color:var(--blue); margin-top:4px"><use href="assets/icons.svg#edit"></use></svg>
+          <svg class="ico ico-lg" style="color:var(--blue); margin-top:4px"><use href="assets/icons.svg?v=2#edit"></use></svg>
           <div>
-            <h3><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Data Tim &amp; Pemain</h3>
+            <h3><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Data Tim &amp; Pemain</h3>
             <p class="hint">${nameHint}</p>
             ${lockInfo}
           </div>
         </div>
         <button class="btn btn-blue" id="toggleEdit" aria-expanded="false" ${editState.locked ? 'disabled' : ''}>
-          <svg class="ico"><use href="assets/icons.svg#edit"></use></svg> Edit
+          <svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Edit
         </button>
       </div>
 
@@ -244,7 +258,23 @@ async function render() {
         <div class="divider"></div>
         <form class="form" id="editForm">
           <div class="field">
-            <label><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Nama Tim</label>
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg> Logo Tim</label>
+            <div class="logo-pick">
+              <div class="logo-prev" id="edLogoPrev">${team.logo
+                ? `<img alt="Logo tim" src="${App.esc(team.logo)}">`
+                : '<svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg>'}</div>
+              <div class="logo-pick-txt">
+                <div class="logo-actions">
+                  <button type="button" class="btn btn-blue btn-sm" id="edLogoBtn"><svg class="ico"><use href="assets/icons.svg?v=2#upload"></use></svg> ${team.logo ? 'Ganti Logo' : 'Pilih Logo'}</button>
+                  <button type="button" class="btn btn-ghost btn-sm ${team.logo ? '' : 'hidden'}" id="edLogoDel"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg> Hapus</button>
+                </div>
+                <span class="hint" id="edLogoHint">Foto diproses ringan di browser (dikecilkan jadi 256px) supaya halaman tetap lancar.</span>
+              </div>
+              <input type="file" id="edLogoFile" accept="image/*" class="file-input">
+            </div>
+          </div>
+          <div class="field">
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Nama Tim</label>
             <input id="edTeamName" value="${App.esc(team.team_name)}" maxlength="40" autocomplete="organization">
             <span class="hint">Nama tim bersifat final — hanya bisa diubah 1x dalam 3 hari &amp; terkunci di H-7.</span>
           </div>
@@ -264,7 +294,7 @@ async function render() {
                   .map(r => `<option ${r === m.role ? 'selected' : ''}>${r}</option>`).join('')}
               </select>
             </div>`).join('')}
-          <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#save"></use></svg> Simpan Perubahan</button>
+          <button class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan Perubahan</button>
         </form>
       </div>
     </div>
@@ -273,36 +303,36 @@ async function render() {
     <div class="panel mb" style="border-color:rgba(243,197,82,.5)">
       <div class="flex-between">
         <div>
-          <h3><svg class="ico"><use href="assets/icons.svg#wallet"></use></svg> Lunasi Pembayaran — ${feeTxt} / tim</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#wallet"></use></svg> Lunasi Pembayaran — ${feeTxt} / tim</h3>
           <p>Biaya keikutsertaan <b class="gold">${feeTxt}</b> per tim. Tekan <b>Lunasi Pembayaran</b> untuk meminta nomor rekening panitia lewat WhatsApp, lalu setelah transfer tekan <b>Sudah Bayar</b> agar panitia memverifikasi pembayaran Anda.</p>
         </div>
         <div class="flex">
-          <a class="btn" href="${App.waLink(waPanitia, 'Halo panitia, saya ingin melunasi biaya turnamen.' + String.fromCharCode(10) + 'Tim: ' + team.team_name + String.fromCharCode(10) + 'Kapten: ' + team.captain_name + String.fromCharCode(10) + 'Tolong kirim nomor rekening / metode pembayarannya ya. Terima kasih.')}" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#wallet"></use></svg> Lunasi Pembayaran</a>
-          <button class="btn btn-green" id="reportPay"><svg class="ico"><use href="assets/icons.svg#check"></use></svg> Sudah Bayar</button>
-          <a class="btn btn-ghost" href="${App.waLink(waPanitia, 'Halo Panitia, saya kapten tim ' + team.team_name + ' ingin menanyakan pembayaran biaya turnamen.')}" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Chat Panitia</a>
+          <a class="btn" href="${App.waLink(waPanitia, 'Halo panitia, saya ingin melunasi biaya turnamen.' + String.fromCharCode(10) + 'Tim: ' + team.team_name + String.fromCharCode(10) + 'Kapten: ' + team.captain_name + String.fromCharCode(10) + 'Tolong kirim nomor rekening / metode pembayarannya ya. Terima kasih.')}" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg?v=2#wallet"></use></svg> Lunasi Pembayaran</a>
+          <button class="btn btn-green" id="reportPay"><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> Sudah Bayar</button>
+          <a class="btn btn-ghost" href="${App.waLink(waPanitia, 'Halo Panitia, saya kapten tim ' + team.team_name + ' ingin menanyakan pembayaran biaya turnamen.')}" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Chat Panitia</a>
         </div>
       </div>
     </div>` : `
     <div class="panel mb" style="border-color:rgba(57,217,138,.45)">
       <div class="flex-between">
         <div>
-          <h3><svg class="ico"><use href="assets/icons.svg#check"></use></svg> Konfirmasi Keikutsertaan — Gratis</h3>
+          <h3><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> Konfirmasi Keikutsertaan — Gratis</h3>
           <p>Tidak ada biaya dan tidak ada taruhan uang. Tekan tombol untuk mengonfirmasi tim Anda siap ikut, lalu panitia menyetujui pendaftaran.</p>
         </div>
         <div class="flex">
-          <button class="btn btn-green" id="reportPay"><svg class="ico"><use href="assets/icons.svg#check"></use></svg> Konfirmasi Ikut</button>
-          <a class="btn btn-ghost" href="${App.waAdmin('Halo Panitia, saya kapten tim ' + team.team_name + ' ingin mengonfirmasi keikutsertaan di Fun Tournament.')} " target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Chat Panitia</a>
+          <button class="btn btn-green" id="reportPay"><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> Konfirmasi Ikut</button>
+          <a class="btn btn-ghost" href="${App.waAdmin('Halo Panitia, saya kapten tim ' + team.team_name + ' ingin mengonfirmasi keikutsertaan di Fun Tournament.')} " target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Chat Panitia</a>
         </div>
       </div>
     </div>`) : ''}
 
     ${team.payment_status === 'reported' ? (paidMode ? `
     <div class="panel mb" style="border-color:rgba(243,197,82,.4)">
-      <h3><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Menunggu Verifikasi Pembayaran</h3>
+      <h3><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> Menunggu Verifikasi Pembayaran</h3>
       <p>Laporan pembayaran Anda sudah masuk. Panitia memverifikasi setelah transfer diterima — status akan berubah menjadi <b class="gold">Lunas</b>. Jika lama, hubungi panitia.</p>
     </div>` : `
     <div class="panel mb" style="border-color:rgba(243,197,82,.4)">
-      <h3><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> Menunggu Persetujuan Panitia</h3>
+      <h3><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> Menunggu Persetujuan Panitia</h3>
       <p>Konfirmasi Anda sudah masuk. Panitia menyetujui tim setelah data diverifikasi — status akan berubah menjadi <b class="gold">Disetujui</b>. Jika lama, hubungi panitia.</p>
     </div>`) : ''}
 
@@ -310,9 +340,9 @@ async function render() {
     <div class="panel mb" id="votePanel" data-reveal>
       <div class="flex-between">
         <div class="flex" style="gap:14px; align-items:flex-start">
-          <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg#calendar"></use></svg>
+          <svg class="ico ico-lg" style="color:var(--gold); margin-top:4px"><use href="assets/icons.svg?v=2#calendar"></use></svg>
           <div>
-            <h3><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Voting Tanggal &amp; Jam</h3>
+            <h3><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Voting Tanggal &amp; Jam</h3>
             <p class="hint" id="voteHint">Satu identitas &amp; satu device hanya boleh memilih sekali.</p>
           </div>
         </div>
@@ -327,7 +357,7 @@ async function render() {
         <span class="eyebrow">Match Schedule</span>
         <h2 class="section-title" style="font-size:clamp(24px,4vw,34px)">Jadwal Tim Anda</h2>
       </div>
-      <a href="${App.waGroup()}" target="_blank" rel="noopener" class="btn btn-green btn-sm"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Grup WA Tim</a>
+      <a href="${App.waGroup()}" target="_blank" rel="noopener" class="btn btn-green btn-sm"><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Grup WA Tim</a>
     </div>
     <div class="grid" style="gap:16px">${scheduleHTML}</div>
 
@@ -365,9 +395,9 @@ async function render() {
     const hasTime = tOpts.length > 0;
     const done = !!vd.voted && (!hasTime || !!vt.voted);
     if (done) {
-      st.innerHTML = '<span class="badge badge-green"><svg class="ico"><use href="assets/icons.svg#check"></use></svg> Sudah Voting</span>';
+      st.innerHTML = '<span class="badge badge-green"><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> Sudah Voting</span>';
       document.getElementById('voteHint').textContent = 'Terima kasih — suara Anda tercatat dan tidak bisa diubah lagi.';
-      body.innerHTML = '<div class="flex-between"><span class="small muted">Pantau perolehan suara terbaru:</span><a href="voting.html" class="btn btn-ghost btn-sm"><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Hasil Voting</a></div>';
+      body.innerHTML = '<div class="flex-between"><span class="small muted">Pantau perolehan suara terbaru:</span><a href="voting.html" class="btn btn-ghost btn-sm"><svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Hasil Voting</a></div>';
     } else {
       st.innerHTML = '<span class="badge badge-gold">Belum Voting</span>';
       document.getElementById('voteHint').textContent = 'Voting terbuka untuk kapten yang belum memilih — 1 identitas & 1 device hanya sekali.';
@@ -389,11 +419,11 @@ async function render() {
     wrap.className = 'form mt';
     wrap.innerHTML = `
       <div class="field">
-        <label><svg class="ico"><use href="assets/icons.svg#edit"></use></svg> ${paidMode ? 'Laporan pembayaran — nama kapten / catatan (mis. nama bank &amp; no. rekening)' : 'Konfirmasi keikutsertaan — nama kapten / catatan'}</label>
+        <label><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> ${paidMode ? 'Laporan pembayaran — nama kapten / catatan (mis. nama bank &amp; no. rekening)' : 'Konfirmasi keikutsertaan — nama kapten / catatan'}</label>
         <input id="payNote" maxlength="80" value="${App.esc(team.captain_name || team.team_name || '')}" autocomplete="name">
       </div>
       <div class="flex" style="gap:8px">
-        <button class="btn btn-green" id="paySend"><svg class="ico"><use href="assets/icons.svg#check"></use></svg> ${paidMode ? 'Kirim Laporan' : 'Kirim Konfirmasi'}</button>
+        <button class="btn btn-green" id="paySend"><svg class="ico"><use href="assets/icons.svg?v=2#check"></use></svg> ${paidMode ? 'Kirim Laporan' : 'Kirim Konfirmasi'}</button>
         <button class="btn btn-ghost" id="payCancel">Batal</button>
       </div>`;
     rp.closest('.panel').appendChild(wrap);
@@ -443,6 +473,44 @@ async function render() {
     if (open) boxEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   };
 
+  /* --- logo tim: diproses ringan di browser --- */
+  let ED_LOGO = team.logo || '';
+  let ED_LOGO_DIRTY = false;
+  const edLogoFile = document.getElementById('edLogoFile');
+  if (edLogoFile) {
+    const edPrev = document.getElementById('edLogoPrev');
+    const edHint = document.getElementById('edLogoHint');
+    const edDel = document.getElementById('edLogoDel');
+    const edBtn = document.getElementById('edLogoBtn');
+    const ICON = '<svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg>';
+    edBtn.onclick = () => edLogoFile.click();
+    edDel.onclick = () => {
+      ED_LOGO = ''; ED_LOGO_DIRTY = true;
+      edLogoFile.value = '';
+      edPrev.innerHTML = ICON;
+      edDel.classList.add('hidden');
+      edBtn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#upload"></use></svg> Pilih Logo';
+      edHint.textContent = 'Logo dihapus — tekan Simpan Perubahan agar tersimpan.';
+    };
+    edLogoFile.onchange = async () => {
+      const f = edLogoFile.files && edLogoFile.files[0];
+      if (!f) return;
+      edHint.textContent = 'Memproses foto… (dikecilkan otomatis)';
+      try {
+        const dataUrl = await App.compressImage(f, { max: 256, quality: 0.82 });
+        ED_LOGO = dataUrl; ED_LOGO_DIRTY = true;
+        edPrev.innerHTML = '<img alt="Logo tim" src="' + dataUrl + '">';
+        edDel.classList.remove('hidden');
+        edBtn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#upload"></use></svg> Ganti Logo';
+        edHint.textContent = 'Logo siap — ' + Math.max(1, Math.round(dataUrl.length / 1024)) + ' KB (sudah dikompres). Tekan Simpan Perubahan.';
+      } catch (err) {
+        edLogoFile.value = '';
+        edHint.textContent = (err && err.message) || 'Gambar gagal diproses.';
+        App.toast((err && err.message) || 'Gambar gagal diproses.', 'err');
+      }
+    };
+  }
+
   /* --- simpan perubahan data tim --- */
   const ef = document.getElementById('editForm');
   if (ef) ef.onsubmit = async (e) => {
@@ -452,10 +520,10 @@ async function render() {
       mlid: document.getElementById('edMlid' + i).value,
       role: document.getElementById('edRole' + i).value
     }));
-    const r = await Store.updateTeamProfile(team.id, {
+    const r = await Store.updateTeamProfile(team.id, Object.assign({
       team_name: document.getElementById('edTeamName').value.trim(),
       members
-    });
+    }, ED_LOGO_DIRTY ? { logo: ED_LOGO } : {}));
     if (r.error) return App.toast(r.error, 'err');
     App.toast('Data tim diperbarui. Nama tim berlaku permanen setelah diubah.', 'ok');
     await init();
@@ -467,7 +535,7 @@ async function init() {
   allTeams = await Store.listTeams();
   await render();
 }
-init();
+init().catch(() => {}).finally(() => App.skeletonDone());
 Store.onStoreChange(() => { if (MY_TEAM) init(); });
 </script>
 </body>

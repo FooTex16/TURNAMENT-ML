@@ -42,6 +42,7 @@ create table if not exists public.teams (
   captain_name text not null,
   captain_phone text not null,
   members jsonb not null default '[]'::jsonb,   -- [{role,nick,mlid}] x5
+  logo text,                                    -- logo tim (data URL hasil kompresi browser)
   payment_status text not null default 'unpaid'
     check (payment_status in ('unpaid','reported','verified','rejected')),
   payment_note text,
@@ -251,6 +252,7 @@ alter table public.teams add column if not exists absent_note text default '';
 alter table public.teams add column if not exists absent_at timestamptz;
 alter table public.teams add column if not exists name_last_edit timestamptz;
 alter table public.teams add column if not exists name_edit_log jsonb not null default '[]'::jsonb;
+alter table public.teams add column if not exists logo text;   -- logo tim (foto sudah dikompres di browser)
 
 -- ---------- 3. KOLOM BARU: OPSI VOTING ----------
 -- vote_date dibuat nullable karena opsi tipe 'time' (jam) tidak punya tanggal

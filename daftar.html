@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-form">
 
@@ -20,11 +20,21 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Enrollment</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru formulir pendaftaran) ===== -->
+<div id="skel" class="skel skel-daftar" aria-hidden="true">
+  <div class="sk-wrap">
+    <div class="sk sk-line sm sk-w-30"></div>
+    <div class="sk sk-title"></div>
+    <div class="sk sk-line sk-w-60"></div>
+    <div class="sk-box">
+      <div class="sk sk-label"></div><div class="sk sk-input"></div>
+      <div class="sk sk-label"></div><div class="sk sk-input"></div>
+      <div class="sk sk-label"></div><div class="sk sk-input"></div>
+      <div class="sk sk-member"></div>
+      <div class="sk sk-member"></div>
+      <div class="sk sk-member"></div>
+      <div class="sk sk-btn" style="width:min(280px,100%)"></div>
+    </div>
   </div>
 </div>
 
@@ -34,7 +44,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small>Team Enrollment</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -54,27 +64,43 @@
 
     <div class="panel" data-reveal="scale" id="regPanel">
       <form class="form" id="regForm">
-        <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#flag"></use></svg> Data Tim</div>
+        <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg?v=2#flag"></use></svg> Data Tim</div>
 
         <div class="field">
           <label>Nama Tim *</label>
           <input required id="team_name" placeholder="Contoh: RRQ Santri" maxlength="40" autocomplete="organization" autocapitalize="words">
         </div>
 
+        <!-- LOGO TIM (opsional) — foto diproses ringan di browser -->
+        <div class="field">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg> Logo Tim <span class="muted" style="font-weight:400">(opsional)</span></label>
+          <div class="logo-pick">
+            <div class="logo-prev" id="logoPrev"><svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg></div>
+            <div class="logo-pick-txt">
+              <div class="logo-actions">
+                <button type="button" class="btn btn-blue btn-sm" id="logoBtn"><svg class="ico"><use href="assets/icons.svg?v=2#upload"></use></svg> Pilih Foto</button>
+                <button type="button" class="btn btn-ghost btn-sm hidden" id="logoDel"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg> Hapus</button>
+              </div>
+              <span class="hint" id="logoHint">Biar kesan timnya esports — pakai logo/ikon tim. JPG atau PNG maks 5 MB, otomatis dikecilkan agar halaman tetap ringan.</span>
+            </div>
+            <input type="file" id="logoFile" accept="image/*" class="file-input">
+          </div>
+        </div>
+
         <div class="form-row">
           <div class="field">
-            <label><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Nama Kapten *</label>
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Nama Kapten *</label>
             <input required id="captain_name" placeholder="Nama lengkap kapten" maxlength="40" autocomplete="name" autocapitalize="words">
           </div>
           <div class="field">
-            <label><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> WhatsApp Kapten *</label>
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> WhatsApp Kapten *</label>
             <input required id="captain_phone" placeholder="628xxxxxxxxxx" inputmode="tel" autocomplete="tel" maxlength="16">
             <span class="hint">Format: 62 diikuti nomor Anda.</span>
           </div>
         </div>
 
         <div class="divider"></div>
-        <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#users"></use></svg> Data 5 Anggota Tim</div>
+        <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Data 5 Anggota Tim</div>
 
         <div id="members" data-reveal-group></div>
 
@@ -85,7 +111,7 @@
 
         <div class="card" style="background:linear-gradient(165deg,rgba(14,32,26,.8),rgba(9,13,26,.95)); border-color:rgba(57,217,138,.45); box-shadow:none">
           <div class="flex" style="gap:14px; align-items:flex-start">
-            <svg class="ico ico-lg" style="color:var(--green); margin-top:4px"><use href="assets/icons.svg#shield"></use></svg>
+            <svg class="ico ico-lg" style="color:var(--green); margin-top:4px"><use href="assets/icons.svg?v=2#shield"></use></svg>
             <div>
               <h3 data-entry-html
                   data-entry-free="Fun Tournament — Gratis &amp; Tanpa Taruhan"
@@ -109,7 +135,7 @@
         </label>
 
         <button type="submit" class="btn btn-block" id="submitBtn">
-          <svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Daftarkan Tim
+          <svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Daftarkan Tim
         </button>
         <p class="hint center">Data tim tampil di papan pertandingan setelah disetujui panitia.</p>
       </form>
@@ -119,13 +145,13 @@
     <div class="panel hidden" id="adminBox" data-reveal="scale" style="border-color:rgba(243,197,82,.45)">
       <div class="center" style="padding:30px 14px">
         <div class="icon-wrap" style="width:66px;height:66px;margin:0 auto 16px;display:grid;place-items:center;color:var(--gold);background:linear-gradient(160deg,rgba(243,197,82,.16),rgba(243,197,82,.03));border:1px solid rgba(243,197,82,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-          <svg class="ico ico-xl"><use href="assets/icons.svg#shield"></use></svg>
+          <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#shield"></use></svg>
         </div>
         <h3>Akun Admin — Tidak Perlu Daftar Tim</h3>
         <p class="mt-sm muted">Anda masuk sebagai <b class="gold">Admin Panitia</b>. Pendaftaran tim hanya untuk kapten peserta — sebagai admin, Anda mengelola tim, persetujuan, jadwal, skor, dan bracket dari <b>Panel Admin</b>.</p>
         <div class="flex" style="justify-content:center; gap:10px; margin-top:18px; flex-wrap:wrap">
-          <a href="admin.html" class="btn"><svg class="ico"><use href="assets/icons.svg#settings"></use></svg> Buka Panel Admin</a>
-          <a href="bracket.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Papan Pertandingan</a>
+          <a href="admin.html" class="btn"><svg class="ico"><use href="assets/icons.svg?v=2#settings"></use></svg> Buka Panel Admin</a>
+          <a href="bracket.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Papan Pertandingan</a>
         </div>
       </div>
     </div>
@@ -134,13 +160,13 @@
     <div class="panel hidden" id="closedBox" data-reveal="scale" style="border-color:rgba(255,90,90,.4)">
       <div class="center" style="padding:26px 10px">
         <div class="icon-wrap" style="width:66px;height:66px;margin:0 auto 16px;display:grid;place-items:center;color:var(--red,#ff6b6b);background:linear-gradient(160deg,rgba(255,107,107,.16),rgba(255,107,107,.03));border:1px solid rgba(255,107,107,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-          <svg class="ico ico-xl"><use href="assets/icons.svg#lock"></use></svg>
+          <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#lock"></use></svg>
         </div>
         <h3>Pendaftaran Ditutup</h3>
         <p class="mt-sm muted" id="closedInfo">Event ini sudah ditutup panitia.</p>
         <div class="flex" style="justify-content:center; gap:10px; margin-top:18px; flex-wrap:wrap">
-          <a href="event.html" class="btn"><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> Lihat Event Lain</a>
-          <a href="bracket.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Papan Pertandingan</a>
+          <a href="event.html" class="btn"><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Lihat Event Lain</a>
+          <a href="bracket.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Papan Pertandingan</a>
         </div>
         <p class="hint center mt">Sebagai pengunjung Anda tetap bisa melihat <b>voting, papan pertandingan, dan pengumuman</b>.</p>
       </div>
@@ -150,7 +176,7 @@
     <div class="panel hidden mt" id="successBox" data-reveal="scale">
       <div class="center" style="padding:8px 4px 4px">
         <div class="icon-wrap" style="width:66px;height:66px;margin:0 auto 14px;display:grid;place-items:center;color:var(--green,#39d98a);background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-          <svg class="ico ico-xl"><use href="assets/icons.svg#check"></use></svg>
+          <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#check"></use></svg>
         </div>
         <h3>Tim Terdaftar!</h3>
         <p class="mt-sm muted">Langkah terakhir: <b class="gold">voting tanggal &amp; jam pelaksanaan</b> turnamen (satu kali saja).</p>
@@ -158,7 +184,7 @@
       <div class="divider"></div>
       <div class="form" id="voteBox"><p class="muted">Memuat…</p></div>
       <div class="center mt" id="afterVote">
-        <a href="dashboard.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Buka Dashboard (lewati voting)</a>
+        <a href="dashboard.html" class="btn btn-ghost"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Buka Dashboard (lewati voting)</a>
       </div>
     </div>
   </div>
@@ -177,9 +203,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('daftar.html');
 const CFG = window.APP_CONFIG;
@@ -191,7 +217,7 @@ document.getElementById('members').innerHTML = roles.map((r, i) => `
   <div class="member-box" data-reveal>
     <div class="member-head">
       <span>Player ${i + 1} — ${r}</span>
-      ${i === 0 ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#crown"></use></svg> Kapten</span>' : ''}
+      ${i === 0 ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#crown"></use></svg> Kapten</span>' : ''}
     </div>
     <div class="form-row">
       <input required id="nick${i}" placeholder="Nickname in-game" maxlength="24">
@@ -201,7 +227,7 @@ document.getElementById('members').innerHTML = roles.map((r, i) => `
 
 /* cek sesi + gate event (ditutup = tidak bisa daftar) + survey */
 let QUESTIONS = [];
-(async () => {
+async function daftarInit() {
   /* --- sesi: hanya akun peserta (kapten) yang boleh mendaftar tim --- */
   const { user } = await Store.auth.getSession();
   if (!user) {
@@ -235,7 +261,7 @@ let QUESTIONS = [];
   const sb = document.getElementById('surveyBox');
   if (QUESTIONS.length) {
     sb.innerHTML = '<div class="divider"></div>' +
-      '<div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#chart"></use></svg> Survey Singkat Tim</div>' +
+      '<div class="eyebrow"><svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Survey Singkat Tim</div>' +
       '<p class="hint" style="margin-top:-2px">Membantu panitia memahami peserta — jawaban tampil sebagai persentase di panel admin.</p>' +
       QUESTIONS.map(q => {
         const req = q.required ? 'required' : '';
@@ -266,7 +292,47 @@ let QUESTIONS = [];
     if (!nameEl.value && prof.full_name) nameEl.value = prof.full_name;
     if (!phoneEl.value && prof.phone) phoneEl.value = prof.phone;
   }
-})();
+}
+/* skeleton ditutup setelah semua pengecekan & pra-isi selesai */
+daftarInit().catch(() => {}).finally(() => App.skeletonDone());
+
+/* ---- LOGO TIM: diproses ringan di browser (dikecilkan + dikompres) ---- */
+let TEAM_LOGO = '';
+const logoFile = document.getElementById('logoFile');
+const logoPrev = document.getElementById('logoPrev');
+const logoHint = document.getElementById('logoHint');
+const logoDel = document.getElementById('logoDel');
+const LOGO_HINT_AWB = logoHint ? logoHint.textContent : '';
+const LOGO_ICON = '<svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg>';
+
+document.getElementById('logoBtn').onclick = () => logoFile.click();
+if (logoDel) logoDel.onclick = () => {
+  TEAM_LOGO = '';
+  logoFile.value = '';
+  logoPrev.innerHTML = LOGO_ICON;
+  logoDel.classList.add('hidden');
+  logoHint.textContent = LOGO_HINT_AWB;
+};
+logoFile.onchange = async () => {
+  const f = logoFile.files && logoFile.files[0];
+  if (!f) return;
+  logoHint.textContent = 'Memproses foto… (dikecilkan otomatis)';
+  logoDel.disabled = true;
+  try {
+    const dataUrl = await App.compressImage(f, { max: 256, quality: 0.82 });
+    TEAM_LOGO = dataUrl;
+    logoPrev.innerHTML = '<img alt="Logo tim" src="' + dataUrl + '">';
+    logoDel.classList.remove('hidden');
+    logoDel.disabled = false;
+    logoHint.textContent = 'Logo siap dipakai — ukuran ' + Math.max(1, Math.round(dataUrl.length / 1024)) + ' KB (sudah dikompres otomatis).';
+  } catch (e) {
+    TEAM_LOGO = '';
+    logoFile.value = '';
+    logoDel.disabled = false;
+    logoHint.textContent = (e && e.message) || 'Gambar gagal diproses — coba gambar lain.';
+    App.toast((e && e.message) || 'Gambar gagal diproses.', 'err');
+  }
+};
 
 document.getElementById('regForm').onsubmit = async (e) => {
   e.preventDefault();
@@ -299,12 +365,13 @@ document.getElementById('regForm').onsubmit = async (e) => {
     captain_name: document.getElementById('captain_name').value.trim(),
     captain_phone: phone,
     members,
-    survey
+    survey,
+    logo: TEAM_LOGO
   });
 
   if (error) {
     btn.disabled = false;
-    btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Daftarkan Tim';
+    btn.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Daftarkan Tim';
     return App.toast(error, 'err');
   }
 
@@ -323,7 +390,7 @@ document.getElementById('regForm').onsubmit = async (e) => {
       || document.getElementById('captain_name').value.trim() || 'Kapten Tim',
     onDone: () => {
       document.getElementById('afterVote').innerHTML =
-        '<a href="dashboard.html" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Lanjut ke Dashboard Kapten</a>';
+        '<a href="dashboard.html" class="btn btn-block"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Lanjut ke Dashboard Kapten</a>';
       document.getElementById('afterVote').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     }
   });

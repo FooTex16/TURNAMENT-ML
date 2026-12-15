@@ -353,12 +353,37 @@
     });
   }
 
-  /* realtime supabase / poll demo -> beritahu halaman untuk refresh */
+  /* realtime supabase / poll demo -> beritahu halaman untuk refresh
+     - event beruntun (mis. admin menyimpan banyak baris sekaligus) dibuat
+       satu notifikasi (debounce 180ms) supaya render tidak menumpuk & halaman
+       tetap ringan / tidak patah-patah.
+     - bila koneksi channel putus, otomatis mencoba lagi tiap 4 detik.        */
+  let liveTimer = null;
+  let liveChannel = null;
+  let liveRetry = null;
+  function liveNotify() {
+    if (liveTimer) return;
+    liveTimer = setTimeout(() => { liveTimer = null; notify(); }, 180);
+  }
   function startLive() {
-    if (mode === 'supabase' && sb) {
-      sb.channel('mlss-live')
-        .on('postgres_changes', { event: '*', schema: 'public' }, () => notify())
-        .subscribe();
+    if (mode !== 'supabase' || !sb) return;
+    if (liveChannel) return;
+    try {
+      liveChannel = sb.channel('mlss-live');
+      liveChannel
+        .on('postgres_changes', { event: '*', schema: 'public' }, liveNotify)
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') {
+            if (liveRetry) { clearTimeout(liveRetry); liveRetry = null; }
+            notify(); /* segarkan sekali saat pertama tersambung */
+          }
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            liveChannel = null;
+            if (!liveRetry) liveRetry = setTimeout(() => { liveRetry = null; startLive(); }, 4000);
+          }
+        });
+    } catch (e) {
+      liveChannel = null;
     }
   }
 
@@ -472,6 +497,53 @@
       }
       const { data } = await sb.from('profiles').select('id, full_name, role').eq('id', user.id).maybeSingle();
       return data || { id: user.id, full_name: user.user_metadata && user.user_metadata.full_name, role: 'captain' };
+    },
+
+    /* --- pengaturan akun (menu Profil) --- */
+    async updateProfile({ fullName }) {
+      const name = String(fullName || '').trim();
+      if (name.length < 2) return { error: 'Nama tampilan minimal 2 karakter.' };
+      if (name.length > 40) return { error: 'Nama tampilan maksimal 40 karakter.' };
+      const { user } = await auth.getSession();
+      if (!user) return { error: 'Silakan masuk akun dulu.' };
+      if (mode === 'demo') {
+        const u = demo.users.find(x => x.id === user.id);
+        if (!u) return { error: 'Akun tidak ditemukan.' };
+        u.full_name = name;
+        saveDemo(); notify();
+        return { ok: true };
+      }
+      const { error } = await sb.from('profiles').upsert({ id: user.id, full_name: name, role: (await auth.getProfile() || {}).role || 'captain' });
+      if (error) return { error: error.message };
+      try { await sb.auth.updateUser({ data: { full_name: name } }); } catch (e) { /* metadata ikut opsional */ }
+      notify();
+      return { ok: true };
+    },
+
+    async updatePassword({ password, confirm }) {
+      const pw = String(password || '');
+      if (pw.length < 6) return { error: 'Kata sandi baru minimal 6 karakter.' };
+      if (pw.length > 72) return { error: 'Kata sandi terlalu panjang (maksimal 72 karakter).' };
+      if (confirm != null && pw !== String(confirm)) return { error: 'Konfirmasi kata sandi tidak sama.' };
+      const { user } = await auth.getSession();
+      if (!user) return { error: 'Silakan masuk akun dulu.' };
+      if (mode === 'demo') {
+        const u = demo.users.find(x => x.id === user.id);
+        if (!u) return { error: 'Akun tidak ditemukan.' };
+        u.password = pw;
+        saveDemo(); notify();
+        return { ok: true };
+      }
+      const { error } = await sb.auth.updateUser({ password: pw });
+      if (error) {
+        const m = String(error.message || '');
+        if (/different from the old/i.test(m)) return { error: 'Kata sandi baru harus berbeda dari kata sandi lama.' };
+        if (/at least 6/i.test(m)) return { error: 'Kata sandi baru minimal 6 karakter.' };
+        if (/should be a valid password/i.test(m)) return { error: 'Kata sandi tidak valid — hindari spasi di awal/akhir.' };
+        if (/password recovery/i.test(m) || /session/i.test(m)) return { error: 'Sesi Anda sudah berakhir — silakan masuk ulang.' };
+        return { error: m || 'Kata sandi gagal diperbarui.' };
+      }
+      return { ok: true };
     },
 
     onAuthStateChange(cb) {
@@ -1159,7 +1231,19 @@
       }));
     }
 
+    /* --- logo tim (foto sudah dikompres jadi data URL kecil di browser) --- */
+    let logo;
+    if (patch.logo !== undefined && patch.logo !== null) {
+      const v = String(patch.logo);
+      if (v) {
+        if (!/^data:image\/(webp|png|jpe?g);base64,[A-Za-z0-9+/=]+$/.test(v)) return { error: 'File logo tidak valid — pakai gambar JPG/PNG/WebP.' };
+        if (v.length > 140000) return { error: 'Logo terlalu besar (maksimal sekitar 100 KB setelah diproses). Coba gambar lain.' };
+      }
+      logo = v;
+    }
+
     if (mode === 'demo') {
+      if (logo !== undefined) team.logo = logo;
       if (nameChanged) {
         team.name_edit_log = (team.name_edit_log || []);
         team.name_edit_log.unshift({ at: nowISO(), from: team.team_name, to: newName });
@@ -1173,6 +1257,7 @@
     }
 
     const row = { members };
+    if (logo !== undefined) row.logo = logo;
     if (nameChanged) {
       row.team_name = newName;
       row.name_last_edit = nowISO();
@@ -1349,10 +1434,153 @@
     } catch (e) { return []; }
   }
 
+  /* ==========================================================
+     ADMIN: BUATKAN AKUN KAPTIM + TIM SECARA MANUAL
+     -------------------------------------------------------
+     - Memakai client Supabase TERPISAH dengan penyimpanan
+       in-memory, sehingga saat signUp kapten baru, SESI ADMIN
+       tidak ikut tergantikan.
+     - Semua langkah memakai aturan RLS biasa (seolah kapten
+       sendiri yang mendaftar) — tanpa service_role, tanpa backend.
+     ========================================================== */
+  function memStorage() {
+    const m = new Map();
+    return {
+      getItem: k => (m.has(k) ? m.get(k) : null),
+      setItem: (k, v) => { m.set(k, String(v)); },
+      removeItem: k => { m.delete(k); },
+      clear: () => { m.clear(); }
+    };
+  }
+
+  async function adminCreateCaptain(payload) {
+    payload = payload || {};
+    const ident = normalizeIdent(payload.ident);
+    if (!ident.kind) return { error: 'Email / No. WA login kapten tidak valid (contoh: nama@email.com atau 0812xxxxxxxx).' };
+    const fullName = String(payload.fullName || '').trim();
+    if (fullName.length < 2 || fullName.length > 40) return { error: 'Nama kapten harus 2-40 karakter.' };
+    const teamName = String(payload.teamName || '').trim();
+    if (!teamName) return { error: 'Nama tim wajib diisi.' };
+    if (teamName.length > 40) return { error: 'Nama tim maksimal 40 karakter.' };
+    const password = String(payload.password || '');
+    if (password.length < 6) return { error: 'Kata sandi akun kapten minimal 6 karakter.' };
+
+    /* anggota: selalu 5 slot agar tidak merusak indexing (stats, dashboard) */
+    const raw = Array.isArray(payload.members) ? payload.members : [];
+    const members = [];
+    for (let i = 0; i < 5; i++) {
+      const r = raw[i] || {};
+      const nick = String(r.nick || '').trim();
+      const mlid = String(r.mlid || '').replace(/\D/g, '');
+      if (nick.length > 24) return { error: 'Nickname maksimal 24 karakter.' };
+      if (mlid && (mlid.length < 4 || mlid.length > 15)) return { error: 'ID Mobile Legends anggota ke-' + (i + 1) + ' harus 4-15 digit angka.' };
+      members.push({ role: String(r.role || ''), nick, mlid });
+    }
+    if (!members[0].nick) return { error: 'Nickname Player 1 (kapten) wajib diisi.' };
+    if (!members.some(m => m.nick)) return { error: 'Isi minimal nickname 1 anggota.' };
+
+    const phoneRaw = String(payload.captainPhone || '').replace(/\D/g, '');
+    let phone = '';
+    if (phoneRaw) {
+      if (phoneRaw.startsWith('0')) phone = '62' + phoneRaw.slice(1);
+      else if (phoneRaw.startsWith('8')) phone = '62' + phoneRaw;
+      else if (phoneRaw.startsWith('62')) phone = phoneRaw;
+      if (!/^628\d{8,12}$/.test(phone)) return { error: 'No. WA kapten tidak valid — contoh: 081234567890.' };
+    } else if (ident.kind === 'phone') {
+      phone = ident.value; /* login pakai WA -> kolom WA ikut terisi */
+    }
+
+    const evId = await activeEventId();
+
+    /* ---------------- MODE DEMO ---------------- */
+    if (mode === 'demo') {
+      const em = identToEmail(ident);
+      if (demo.users.some(u => u.email === em)) return { error: 'Email / No. WA ini sudah terdaftar.' };
+      if (demo.teams.some(t => t.team_name.toLowerCase() === teamName.toLowerCase() && (!t.event_id || t.event_id === evId))) {
+        return { error: 'Nama tim ini sudah dipakai di event aktif.' };
+      }
+      const user = {
+        id: uid(), email: em,
+        phone: ident.kind === 'phone' ? ident.value : '',
+        login_id: ident.value, password, full_name: fullName, role: 'captain'
+      };
+      demo.users.push(user);
+      const team = Object.assign({
+        id: uid(), captain_uid: user.id, team_name: teamName, captain_name: fullName,
+        captain_phone: phone, members, logo: payload.logo || '', survey: {},
+        event_id: evId, payment_status: payload.paymentStatus || 'unpaid',
+        payment_note: payload.paymentNote || '', created_at: nowISO()
+      });
+      demo.teams.push(team);
+      saveDemo(); notify();
+      return { ok: true, team, login: ident.kind === 'phone' ? fmtPhonePretty(ident.value) : em };
+    }
+
+    /* ---------------- SUPABASE ---------------- */
+    if (!CFG.SUPABASE_URL || !window.supabase || !window.supabase.createClient) {
+      return { error: 'Supabase belum siap di halaman ini.' };
+    }
+    const c = window.supabase.createClient(CFG.SUPABASE_URL, CFG.SUPABASE_ANON_KEY, {
+      auth: {
+        storage: memStorage(), persistSession: true,
+        autoRefreshToken: false, detectSessionInUrl: false
+      }
+    });
+    try {
+      const em = identToEmail(ident);
+      const { data, error } = await c.auth.signUp({
+        email: em, password,
+        options: { data: { full_name: fullName, phone: ident.kind === 'phone' ? ident.value : '' } }
+      });
+      if (error) {
+        const m = String(error.message || '');
+        if (/already registered|already been registered/i.test(m)) return { error: 'Email / No. WA ini sudah terdaftar — pakai identitas lain atau minta kapten masuk sendiri.' };
+        if (/rate limit/i.test(m)) return { error: 'Terlalu banyak permintaan — coba lagi beberapa menit lagi.' };
+        if (/valid email|invalid format/i.test(m)) return { error: 'Email tidak valid — gunakan format nama@email.com.' };
+        if (/password/i.test(m)) return { error: 'Kata sandi ditolak server: ' + m };
+        return { error: m || 'Akun kapten gagal dibuat.' };
+      }
+      const user = data && data.user;
+      if (!user) return { error: 'Akun kapten gagal dibuat (server tidak memberi balasan).' };
+      if (Array.isArray(user.identities) && user.identities.length === 0) {
+        return { error: 'Email / No. WA ini sudah terdaftar.' };
+      }
+      if (!data.session) {
+        return { error: 'Akun dibuat tetapi belum terkonfirmasi otomatis — tim belum bisa diisi. Aktifkan auto-confirm di Supabase Auth.' };
+      }
+
+      /* baris profil — sama seperti pendaftaran kapten biasa */
+      await c.from('profiles').upsert({ id: user.id, full_name: fullName, role: 'captain' });
+
+      /* tim milik kapten baru (sesuai aturan RLS captain_uid = auth.uid()) */
+      const { data: team, error: eTeam } = await c.from('teams').insert({
+        captain_uid: user.id,
+        team_name: teamName,
+        captain_name: fullName,
+        captain_phone: phone,
+        members,
+        logo: payload.logo || null,
+        survey: {},
+        event_id: evId,
+        payment_status: payload.paymentStatus || 'unpaid',
+        payment_note: payload.paymentNote || ''
+      }).select().single();
+      if (eTeam) return { error: 'Akun kapten jadi, tetapi tim gagal dibuat: ' + eTeam.message };
+
+      notify();
+      return { ok: true, team, login: ident.kind === 'phone' ? fmtPhonePretty(ident.value) : em };
+    } catch (e) {
+      return { error: (e && e.message) || 'Gagal membuat akun kapten.' };
+    } finally {
+      try { await c.auth.signOut({ scope: 'local' }); } catch (e) { /* abaikan */ }
+    }
+  }
+
   window.Store = {
     get mode() { return mode; },
     init, startLive, onStoreChange, notify,
     auth,
+    adminCreateCaptain,
     listTeams, createTeam, myTeam, reportPayment, setPaymentStatus,
     listVoteOptions, voteCounts, addVote, addVoteOption, deleteVoteOption,
     listMatches, listRooms, createBracket, updateMatch, setRoom,

@@ -34,6 +34,7 @@ create table if not exists public.teams (
   captain_name text not null,
   captain_phone text not null,
   members jsonb not null default '[]'::jsonb,   -- [{role,nick,mlid}] x5
+  logo text,                                    -- logo tim (data URL hasil kompresi browser)
   payment_status text not null default 'unpaid'
     check (payment_status in ('unpaid','reported','verified','rejected')),
   payment_note text,

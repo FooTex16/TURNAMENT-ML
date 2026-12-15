@@ -1,9 +1,10 @@
 /* ============================================================================
    MOTION SYSTEM — MLBB-inspired cinematic interactions
-   - Loading screen
-   - Scroll reveal (IntersectionObserver + MutationObserver)
+   - SKELETON per halaman (pengganti loading logo): kotak yang meniru elemen
+     nyata tiap menu, hilang saat konten siap -> halaman terasa langsung tampil
+   - Scroll reveal (IntersectionObserver + MutationObserver):
+     elemen fade-up dari bawah, judul bagian meluncur dari kiri ke kanan
    - Hero parallax ringan
-   - Page transition
    - Partikel emas halus
    - Stagger otomatis per group
    Performance: transform/opacity only, respect prefers-reduced-motion.
@@ -15,27 +16,47 @@
   /* ---------- aktifkan state motion di CSS ---------- */
   if (!reduced) root.classList.add('motion');
 
-  /* ---------- LOADER ---------- */
-  function buildLoader() {
-    let l = document.getElementById('loader');
-    if (!l) {
-      l = document.createElement('div');
-      l.id = 'loader';
-      l.innerHTML = `
-        <div class="loader-emblem">
-          <div class="loader-hex"><span>ML</span></div>
-          <div class="loader-title">Tournament</div>
-          <div class="loader-bar"><i></i></div>
-        </div>`;
-      document.body.appendChild(l);
-    }
-    /* selalu jadwalkan penyembunyian — loader boleh statis di HTML */
-    const hide = () => setTimeout(() => l.classList.add('done'), 650);
-    if (document.readyState === 'complete') hide();
-    else window.addEventListener('load', hide, { once: true });
-    /* jangan pernah memblokir user lebih dari 2.5 detik */
-    setTimeout(() => l.classList.add('done'), 2500);
+  /* ==========================================================
+     SKELETON — pengganti loading logo lama
+     - skeleton statis sudah ada di HTML tiap halaman (#skel)
+     - halaman memanggil App.skeletonDone() setelah data tampil
+     - jaring pengaman: 4 detik halaman tetap terbuka
+     ========================================================== */
+  const skel = document.getElementById('skel');
+  const skelStart = Date.now();
+  let skelFinished = false;
+  let motionStarted = false;
+
+  function startMotion() {
+    if (motionStarted) return;
+    motionStarted = true;
+
+    /* judul bagian (section-head) meluncur dari kiri ke kanan */
+    document.querySelectorAll('.section-head').forEach(h => {
+      if (!h.hasAttribute('data-reveal')) h.setAttribute('data-reveal', 'left');
+    });
+
+    /* buka gerbang animasi: page-enter + hero-enter + scroll reveal */
+    root.classList.add('sk-done');
+    initReveal();
   }
+
+  function finishSkeleton() {
+    if (skelFinished) return;
+    skelFinished = true;
+    /* tampilkan skeleton minimal 380ms supaya tidak berkedip */
+    const wait = Math.max(0, 380 - (Date.now() - skelStart));
+    setTimeout(() => {
+      if (skel) {
+        skel.classList.add('done');
+        setTimeout(() => { if (skel.parentNode) skel.remove(); }, 520);
+      }
+      startMotion();
+    }, wait);
+  }
+  /* jaring pengaman: jangan pernah menahan halaman lebih dari 2.5 detik —
+     konten di balik skeleton sudah bisa tampil walau data belum selesai */
+  setTimeout(finishSkeleton, 2500);
 
   /* ---------- SCROLL REVEAL ---------- */
   let io = null;
@@ -129,46 +150,24 @@
     }
   }
 
-  /* ---------- PAGE TRANSITION ---------- */
-  function initPageTransition() {
-    if (reduced) return;
-    /* veil untuk transisi keluar */
-    const veil = document.createElement('div');
-    veil.className = 'page-veil';
-    document.body.appendChild(veil);
-
-    /* entrance halaman */
+  /* ---------- ENTRANCE HALAMAN ----------
+     Tidak ada lagi layar loading logo / veil transisi —
+     navigasi langsung, halaman baru menampilkan skeleton-nya sendiri. */
+  function initEntrance() {
     const main = document.querySelector('main') || document.querySelector('.container');
     if (main) main.classList.add('page-enter');
-
-    /* tangkap klik link internal */
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href]');
-      if (!a) return;
-      const href = a.getAttribute('href');
-      if (!href || href.startsWith('#') || href.startsWith('http') || a.target === '_blank') return;
-      e.preventDefault();
-      veil.classList.add('on');
-      setTimeout(() => { window.location.href = href; }, 260);
-    }, true);
-
-    /* saat kembali dari bfcache, sembunyikan veil */
-    window.addEventListener('pageshow', () => veil.classList.remove('on'));
   }
-
-  /* ---------- MICRO: tekan tombol sudah via CSS ---------- */
 
   /* ---------- BOOT ---------- */
   function boot() {
-    buildLoader();
-    initReveal();
+    if (!skel) finishSkeleton(); /* halaman tanpa skeleton: langsung jalan */
+    initEntrance();
     initParallax();
     initParticles();
-    initPageTransition();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 
-  window.Motion = { observe: observeAll };
+  window.Motion = { observe: observeAll, skeletonDone: finishSkeleton };
 })();

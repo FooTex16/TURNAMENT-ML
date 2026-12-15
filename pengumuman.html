@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-news">
 
@@ -19,11 +19,15 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Bulletin</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru daftar pengumuman) ===== -->
+<div id="skel" class="skel skel-peng" aria-hidden="true">
+  <div class="sk-wrap" style="max-width:800px">
+    <div class="sk sk-line sm sk-w-30"></div>
+    <div class="sk sk-title"></div>
+    <div class="sk sk-line sk-w-60"></div>
+    <div class="sk sk-ann"></div>
+    <div class="sk sk-ann"></div>
+    <div class="sk sk-ann"></div>
   </div>
 </div>
 
@@ -33,7 +37,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small>Event Bulletin</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -53,13 +57,13 @@
 
     <div class="panel mt center" data-reveal="scale">
       <div class="icon-wrap" style="width:60px;height:60px;margin:0 auto 14px;display:grid;place-items:center;color:var(--green);background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-        <svg class="ico ico-lg"><use href="assets/icons.svg#chat"></use></svg>
+        <svg class="ico ico-lg"><use href="assets/icons.svg?v=2#chat"></use></svg>
       </div>
       <h3>Tetap Terhubung</h3>
       <p class="mt-sm muted">Pengumuman penting juga disebarkan di grup WhatsApp.</p>
       <div class="flex mt" style="justify-content:center">
-        <a href="#" id="waGroup" class="btn btn-green" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Grup WA</a>
-        <a href="#" id="waAdmin" class="btn btn-ghost" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg#megaphone"></use></svg> Chat Panitia</a>
+        <a href="#" id="waGroup" class="btn btn-green" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Grup WA</a>
+        <a href="#" id="waAdmin" class="btn btn-ghost" target="_blank" rel="noopener"><svg class="ico"><use href="assets/icons.svg?v=2#megaphone"></use></svg> Chat Panitia</a>
       </div>
     </div>
   </div>
@@ -78,9 +82,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('pengumuman.html');
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -93,13 +97,13 @@ async function load() {
   if (!list.length) { box.innerHTML = '<p class="muted">Belum ada pengumuman.</p>'; return; }
   box.innerHTML = list.map((a, i) => `
     <div class="announce-item ${i === 0 ? 'featured' : ''}" data-reveal>
-      ${a.is_champion ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#trophy"></use></svg> Juara</span>' : ''}
+      ${a.is_champion ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Juara</span>' : ''}
       <h4>${App.esc(a.title)}</h4>
       <p>${App.esc(a.body)}</p>
-      <time><svg class="ico"><use href="assets/icons.svg#clock"></use></svg> ${App.fmtDate(a.created_at)}</time>
+      <time><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> ${App.fmtDate(a.created_at)}</time>
     </div>`).join('');
 }
-load();
+load().catch(() => {}).finally(() => App.skeletonDone());
 Store.onStoreChange(load);
 </script>
 </body>

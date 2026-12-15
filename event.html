@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-event">
 
@@ -20,11 +20,17 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Events</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru daftar event) ===== -->
+<div id="skel" class="skel skel-event" aria-hidden="true">
+  <div class="sk-wrap">
+    <div class="sk sk-line sm sk-w-30"></div>
+    <div class="sk sk-title"></div>
+    <div class="sk sk-line sk-w-60"></div>
+    <div class="grid grid-3">
+      <div class="sk sk-ev"></div>
+      <div class="sk sk-ev"></div>
+      <div class="sk sk-ev"></div>
+    </div>
   </div>
 </div>
 
@@ -34,7 +40,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small>Pilih Event</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -57,7 +63,7 @@
 
     <div class="panel mt" data-reveal>
       <div class="flex" style="gap:14px; align-items:flex-start">
-        <svg class="ico ico-lg" style="color:var(--blue); margin-top:4px"><use href="assets/icons.svg#chart"></use></svg>
+        <svg class="ico ico-lg" style="color:var(--blue); margin-top:4px"><use href="assets/icons.svg?v=2#chart"></use></svg>
         <div>
           <h3>Cara Kerja Pilihan Event</h3>
           <p class="mt-sm">
@@ -85,9 +91,9 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('event.html');
 document.getElementById('year').textContent = new Date().getFullYear();
@@ -106,20 +112,20 @@ async function loadEvents() {
     <div class="panel event-card ${isActive ? 'is-active' : ''} ${open ? '' : 'is-closed'}" data-reveal="scale">
       <div class="flex-between">
         <span class="badge ${open ? 'badge-green' : 'badge-red'}">
-          <svg class="ico"><use href="assets/icons.svg#${open ? 'check' : 'lock'}"></use></svg>
+          <svg class="ico"><use href="assets/icons.svg?v=2#${open ? 'check' : 'lock'}"></use></svg>
           ${open ? 'PENDAFTARAN DIBUKA' : 'DITUTUP'}
         </span>
-        ${isActive ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg#crown"></use></svg> EVENT AKTIF</span>' : ''}
+        ${isActive ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#crown"></use></svg> EVENT AKTIF</span>' : ''}
       </div>
       <h3 class="ev-name">${App.esc(ev.name)}</h3>
-      <div class="ev-date"><svg class="ico"><use href="assets/icons.svg#calendar"></use></svg> ${App.fmtDate(ev.schedule)}</div>
+      <div class="ev-date"><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> ${App.fmtDate(ev.schedule)}</div>
       <p class="muted small ev-desc">${App.esc(ev.description || 'Deskripsi menyusul.')}</p>
       <div class="flex ev-actions">
         <button class="btn ${isActive ? 'btn-ghost' : ''}" data-pick="${ev.id}">
-          <svg class="ico"><use href="assets/icons.svg#${isActive ? 'external' : 'spark'}"></use></svg>
+          <svg class="ico"><use href="assets/icons.svg?v=2#${isActive ? 'external' : 'spark'}"></use></svg>
           ${isActive ? 'Lihat Turnamen' : 'Pilih Event Ini'}
         </button>
-        ${open ? `<a class="btn btn-green" href="daftar.html" data-daftar="${ev.id}"><svg class="ico"><use href="assets/icons.svg#shield"></use></svg> Daftar Tim</a>` : ''}
+        ${open ? `<a class="btn btn-green" href="daftar.html" data-daftar="${ev.id}"><svg class="ico"><use href="assets/icons.svg?v=2#shield"></use></svg> Daftar Tim</a>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -147,7 +153,7 @@ async function loadEvents() {
     };
   });
 }
-loadEvents();
+loadEvents().catch(() => {}).finally(() => App.skeletonDone());
 Store.onStoreChange(loadEvents);
 </script>
 </body>

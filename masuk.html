@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=9">
+<link rel="stylesheet" href="css/style.css?v=11">
 </head>
 <body class="page-form">
 
@@ -20,11 +20,19 @@
   <div class="vig"></div>
 </div>
 
-<div id="loader">
-  <div class="loader-emblem">
-    <div class="loader-hex"><span>ML</span></div>
-    <div class="loader-title">Access</div>
-    <div class="loader-bar"><i></i></div>
+<!-- ===== SKELETON (meniru kartu login) ===== -->
+<div id="skel" class="skel skel-masuk" aria-hidden="true">
+  <div class="sk-wrap">
+    <div class="sk-box">
+      <div class="sk-tabs">
+        <div class="sk sk-tabpill"></div>
+        <div class="sk sk-tabpill"></div>
+      </div>
+      <div class="sk sk-label"></div><div class="sk sk-input"></div>
+      <div class="sk sk-label"></div><div class="sk sk-input"></div>
+      <div class="sk sk-input"></div>
+      <div class="sk sk-line sk-w-60" style="justify-self:center"></div>
+    </div>
   </div>
 </div>
 
@@ -34,7 +42,7 @@
       <span class="logo logo-img"><img src="assets/logo.png" alt="" width="40" height="40"></span>
       <span><b>Turnamen ML</b><small>Fun Tournament</small></span>
     </a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg#menu"></use></svg> Menu</button>
+    <button class="nav-toggle" id="navToggle" aria-label="Menu"><svg class="ico"><use href="assets/icons.svg?v=2#menu"></use></svg> Menu</button>
     <div class="nav-links" id="navLinks"></div>
   </div>
 </nav>
@@ -48,34 +56,38 @@
     </div>
 
     <div class="panel" data-reveal="scale">
-      <div class="tabs" style="margin-bottom:20px">
-        <button class="tab active" id="tabLogin"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Masuk</button>
-        <button class="tab" id="tabReg"><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Buat Akun</button>
+      <div class="tabs" style="margin-bottom:14px">
+        <button class="tab active" id="tabLogin"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Masuk</button>
+        <button class="tab" id="tabReg"><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Buat Akun</button>
       </div>
+      <p class="hint center" id="helpLine" style="margin:-4px 0 18px">Masuk dengan <b>email ATAU nomor WhatsApp</b> + sandi yang Anda buat saat mendaftar.</p>
 
       <!-- LOGIN -->
       <form class="form" id="loginForm">
         <div class="field">
-          <label><svg class="ico"><use href="assets/icons.svg#mail"></use></svg> Email atau No. WA (WhatsApp)</label>
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#mail"></use></svg> Email atau No. WA (WhatsApp)</label>
           <input type="text" id="loginEmail" placeholder="email@anda.com atau 0812xxxxxxxx" autocomplete="username" inputmode="email" spellcheck="false" required>
           <span class="hint">Gunakan email atau nomor WhatsApp yang sama saat Anda mendaftar.</span>
         </div>
         <div class="field">
-          <label><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Password</label>
-          <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" required>
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPass" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="button" class="pw-eye" data-eye="loginPass" aria-label="Tampilkan kata sandi"><svg class="ico"><use href="assets/icons.svg?v=2#eye"></use></svg></button>
+          </div>
         </div>
         <button class="btn btn-block" type="submit">
-          <svg class="ico"><use href="assets/icons.svg#external"></use></svg> Masuk
+          <svg class="ico"><use href="assets/icons.svg?v=2#external"></use></svg> Masuk
         </button>
         <button class="btn btn-ghost btn-block" type="button" id="forgotBtn">
-          <svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lupa Password?
+          <svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Lupa Password?
         </button>
-        <p class="hint center">Akun dibuat oleh kapten saat pendaftaran tim.</p>
+        <p class="hint center">Belum punya akun? <a href="#" class="gold" id="toReg" style="text-decoration:underline">Buat akun dulu</a> — gratis, bisa pakai email atau nomor WA.</p>
       </form>
 
       <!-- LUPA PASSWORD: permintaan langsung ke notifikasi admin -->
       <div class="form hidden" id="forgotBox">
-        <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Lupa Password</div>
+        <div class="eyebrow"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Lupa Password</div>
         <p class="hint" style="margin-top:-4px">
           Isi <b>username ketua</b> (email / no. WA untuk login) — <b>nama kapten akan tampil</b> saat diketik.
           Lalu isi <b>email atau nomor telepon</b> yang <b>sama persis dengan pendaftaran sebelumnya</b>.
@@ -83,29 +95,29 @@
         </p>
         <form class="form" id="forgotForm" style="gap:14px">
           <div class="field">
-            <label><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Username Ketua</label>
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Username Ketua</label>
             <input id="fpUser" placeholder="kapten@turnamen.id atau 0812xxxxxxxx" autocomplete="username" spellcheck="false" required>
             <span class="hint" id="fpWho" hidden></span>
           </div>
           <div class="field">
-            <label><svg class="ico"><use href="assets/icons.svg#mail"></use></svg> Email atau No. Telepon</label>
+            <label><svg class="ico"><use href="assets/icons.svg?v=2#mail"></use></svg> Email atau No. Telepon</label>
             <input type="text" id="fpIdent" placeholder="email@anda.com atau 0812xxxxxxxx" inputmode="email" spellcheck="false" required>
             <span class="hint">Dipakai admin untuk menghubungi Anda kembali.</span>
           </div>
           <button class="btn btn-block" type="submit">
-            <svg class="ico"><use href="assets/icons.svg#bell"></use></svg> Kirim Permintaan ke Admin
+            <svg class="ico"><use href="assets/icons.svg?v=2#bell"></use></svg> Kirim Permintaan ke Admin
           </button>
           <button class="btn btn-ghost btn-block" type="button" id="fpBack">← Kembali ke Login</button>
         </form>
 
         <div class="hidden center" id="fpDone" style="padding:6px 2px 2px">
           <div class="icon-wrap" style="width:66px;height:66px;margin:6px auto 14px;display:grid;place-items:center;color:var(--green,#39d98a);background:linear-gradient(160deg,rgba(57,217,138,.16),rgba(57,217,138,.03));border:1px solid rgba(57,217,138,.4);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)">
-            <svg class="ico ico-xl"><use href="assets/icons.svg#check"></use></svg>
+            <svg class="ico ico-xl"><use href="assets/icons.svg?v=2#check"></use></svg>
           </div>
           <h3>Permintaan Terkirim</h3>
           <p class="mt-sm muted">Admin menerima notifikasi dan akan segera menindaklanjuti. Sementara itu, chat langsung admin via WhatsApp agar lebih cepat ditangani.</p>
           <a class="btn btn-green btn-block mt" id="fpWa" target="_blank" rel="noopener">
-            <svg class="ico"><use href="assets/icons.svg#chat"></use></svg> Chat Admin via WhatsApp
+            <svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> Chat Admin via WhatsApp
           </a>
           <p class="hint center mt-sm" id="fpWaInfo"></p>
           <button class="btn btn-ghost btn-block mt-sm" type="button" id="fpBack2">← Kembali ke Login</button>
@@ -115,20 +127,23 @@
       <!-- REGISTER -->
       <form class="form hidden" id="regForm">
         <div class="field">
-          <label><svg class="ico"><use href="assets/icons.svg#user"></use></svg> Nama Lengkap Kapten</label>
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Nama Lengkap Kapten</label>
           <input id="regName" placeholder="Nama lengkap" required maxlength="40" autocomplete="name" autocapitalize="words">
         </div>
         <div class="field">
-          <label><svg class="ico"><use href="assets/icons.svg#mail"></use></svg> Email atau No. WA (WhatsApp)</label>
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#mail"></use></svg> Email atau No. WA (WhatsApp)</label>
           <input type="text" id="regEmail" placeholder="email@anda.com atau 0812xxxxxxxx" autocomplete="username" inputmode="email" spellcheck="false" required>
           <span class="hint">Pilih salah satu — nomor WA dipakai untuk login &amp; verifikasi peserta.</span>
         </div>
         <div class="field">
-          <label><svg class="ico"><use href="assets/icons.svg#lock"></use></svg> Password</label>
-          <input type="password" id="regPass" placeholder="Minimal 6 karakter" autocomplete="new-password" required minlength="6">
+          <label><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Password</label>
+          <div class="pw-wrap">
+            <input type="password" id="regPass" placeholder="Minimal 6 karakter" autocomplete="new-password" required minlength="6">
+            <button type="button" class="pw-eye" data-eye="regPass" aria-label="Tampilkan kata sandi"><svg class="ico"><use href="assets/icons.svg?v=2#eye"></use></svg></button>
+          </div>
         </div>
         <button class="btn btn-block" type="submit">
-          <svg class="ico"><use href="assets/icons.svg#plus"></use></svg> Buat Akun &amp; Lanjut Daftar
+          <svg class="ico"><use href="assets/icons.svg?v=2#plus"></use></svg> Buat Akun &amp; Lanjut Daftar
         </button>
         <p class="hint center">Setelah akun jadi, Anda diarahkan ke formulir pendaftaran tim.</p>
       </form>
@@ -152,11 +167,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=7"></script>
-<script src="js/motion.js?v=3"></script>
-<script src="js/app.js?v=6"></script>
+<script src="js/store.js?v=9"></script>
+<script src="js/motion.js?v=4"></script>
+<script src="js/app.js?v=8"></script>
 <script>
 App.boot('masuk.html');
+App.skeletonDone(); /* halaman masuk statis — skeleton ditutup langsung */
 document.getElementById('year').textContent = new Date().getFullYear();
 
 const next = new URLSearchParams(location.search).get('next') || 'dashboard.html';
@@ -167,18 +183,31 @@ const loginForm = document.getElementById('loginForm');
 const regForm = document.getElementById('regForm');
 const forgotBox = document.getElementById('forgotBox');
 
+/* teks bantuan mengikuti tab yang sedang aktif */
+const helpLine = document.getElementById('helpLine');
+const HELP = {
+  login: 'Masuk dengan <b>email ATAU nomor WhatsApp</b> + sandi yang Anda buat saat mendaftar.',
+  reg: 'Buat akun kapten baru — <b>nama, email / no. WA, dan sandi</b>. Setelah jadi, Anda langsung lanjut ke formulir pendaftaran tim.',
+  forgot: 'Masukkan email / no. WA yang dipakai mendaftar — <b>nama kapten</b> akan dicocokkan oleh sistem.'
+};
+function setHelp(k) { if (helpLine && HELP[k]) helpLine.innerHTML = HELP[k]; }
+setHelp('login');
+
 function showLogin() {
   loginForm.classList.remove('hidden'); regForm.classList.add('hidden');
   forgotBox.classList.add('hidden');
+  setHelp('login');
 }
 function showReg() {
   regForm.classList.remove('hidden'); loginForm.classList.add('hidden');
   forgotBox.classList.add('hidden');
+  setHelp('reg');
 }
 function showForgot() {
   forgotBox.classList.remove('hidden');
   loginForm.classList.add('hidden'); regForm.classList.add('hidden');
   tabLogin.classList.add('active'); tabReg.classList.remove('active');
+  setHelp('forgot');
   /* reset state percobaan sebelumnya */
   document.getElementById('forgotForm').classList.remove('hidden');
   document.getElementById('fpDone').classList.add('hidden');
@@ -191,6 +220,25 @@ tabReg.onclick = () => { tabReg.classList.add('active'); tabLogin.classList.remo
 document.getElementById('forgotBtn').onclick = showForgot;
 document.getElementById('fpBack').onclick = showLogin;
 document.getElementById('fpBack2').onclick = showLogin;
+
+/* pintu masuk: "Buat Akun Baru" di menu akun -> langsung ke formulir pendaftaran */
+const toRegLink = document.getElementById('toReg');
+if (toRegLink) toRegLink.onclick = (e) => { e.preventDefault(); tabReg.click(); };
+const qsTab = new URLSearchParams(location.search).get('tab');
+if (qsTab === 'reg') tabReg.click();
+else if (qsTab === 'forgot') showForgot();
+
+/* mata kata sandi — login & pendaftaran */
+document.querySelectorAll('[data-eye]').forEach(btn => {
+  btn.onclick = () => {
+    const inp = document.getElementById(btn.getAttribute('data-eye'));
+    if (!inp) return;
+    const show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    btn.classList.toggle('on', show);
+    btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+  };
+});
 
 /* --- LUPA PASSWORD: saat username ketua diketik, tampilkan nama kapten yang tersedia --- */
 const fpUserEl = document.getElementById('fpUser');
