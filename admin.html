@@ -150,7 +150,7 @@
         </div>
         <div class="panel">
           <h3><svg class="ico"><use href="assets/icons.svg?v=2#calendar"></use></svg> Set Tanggal &amp; Jam Resmi</h3>
-          <p class="hint">Dipakai untuk countdown beranda, kartu event, dan penguncian data tim di H-7.</p>
+          <p class="hint">Dipakai untuk countdown beranda, kartu event, dan penguncian data tim (mulai 18 Des 2026).</p>
           <form class="form mt-sm" id="agendaForm">
             <div class="field">
               <label><svg class="ico"><use href="assets/icons.svg?v=2#clock"></use></svg> Waktu Mulai Event (WIB)</label>
@@ -531,7 +531,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=13"></script>
+<script src="js/store.js?v=14"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -1021,13 +1021,12 @@ async function renderAgenda() {
   /* info agenda aktif */
   const info = document.getElementById('agendaInfo');
   if (settings.event_date) {
-    const lock = new Date(new Date(settings.event_date).getTime() - 7 * 86400000);
     info.innerHTML = `
       <div class="flex-between" style="background:rgba(7,11,22,.9); border:1px solid rgba(243,197,82,.35); padding:12px 14px">
         <div>
           <div class="eyebrow" style="font-size:12px">Agenda Aktif</div>
           <b class="gold" style="font-family:var(--display); font-size:20px; letter-spacing:1.4px">${App.fmtDate(settings.event_date)}</b>
-          <div class="hint">Data tim terkunci mulai ${App.fmtDate(lock.toISOString(), false)} (H-7)</div>
+          <div class="hint">Edit data tim hanya bisa sebelum <b class="gold">${App.fmtDate(Store.TEAM_EDIT_LOCK_AT, false)}</b> — setelah itu terkunci.</div>
         </div>
       </div>`;
   } else {
@@ -1041,7 +1040,7 @@ document.getElementById('agendaForm').onsubmit = async (e) => {
   if (!v) return App.toast('Pilih tanggal & jam dulu.', 'err');
   const r = await Store.setEventSchedule(new Date(v).toISOString());
   if (r.error) return App.toast(r.error, 'err');
-  App.toast('Agenda turnamen disimpan — countdown, kartu event & penguncian H-7 ikut diperbarui.', 'ok');
+  App.toast('Agenda turnamen disimpan — countdown, kartu event & penguncian data tim (18 Des 2026) ikut diperbarui.', 'ok');
   render();
 };
 

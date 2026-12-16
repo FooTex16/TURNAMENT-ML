@@ -1246,10 +1246,11 @@
   /* ==========================================================
      EDIT DATA TIM OLEH KAPTEN
      - nama tim: maks. 1x per 3 hari
-     - semua data terkunci di H-7 menuju event
+     - semua data terkunci mulai 18 Des 2026 00:00 WIB
+       (aturan panitia: edit data tim hanya bisa SEBELUM 18 Des 2026)
      ========================================================== */
   const NAME_COOLDOWN_MS = 3 * 24 * 3600 * 1000;   /* 3 hari */
-  const EVENT_LOCK_DAYS = 7;                        /* H-7 */
+  const TEAM_EDIT_LOCK_AT = '2026-12-18T00:00:00+07:00';   /* batas edit data tim */
 
   function fmtRemain(ms) {
     const d = Math.floor(ms / 86400000);
@@ -1263,8 +1264,7 @@
   /* status kunci/edit untuk ditampilkan di dashboard kapten */
   async function teamEditState(team) {
     const ev = await getEventDate();
-    const evMs = new Date(ev).getTime();
-    const lockMs = evMs - EVENT_LOCK_DAYS * 86400000;
+    const lockMs = new Date(TEAM_EDIT_LOCK_AT).getTime();
     const now = Date.now();
     const last = team && team.name_last_edit ? new Date(team.name_last_edit).getTime() : 0;
     return {
@@ -1289,7 +1289,7 @@
     if (team.captain_uid !== user.id) return { error: 'Hanya kapten tim ini yang boleh mengubah data.' };
 
     const st = await teamEditState(team);
-    if (st.locked) return { error: 'Data tim terkunci — sudah masuk H-7 menuju event (' + fmtStamp(st.eventDate) + '). Silakan hubungi panitia bila ada perubahan mendesak.' };
+    if (st.locked) return { error: 'Data tim terkunci — batas edit sudah lewat (' + fmtStamp(st.lockAt) + '). Silakan hubungi panitia bila ada perubahan mendesak.' };
 
     /* --- nama tim (cooldown 1x / 3 hari) --- */
     const newName = patch.team_name != null ? String(patch.team_name).trim() : team.team_name;
@@ -1692,7 +1692,7 @@
     listSurvey, saveSurveyQuestion, deleteSurveyQuestion, reorderSurvey, surveyResults,
     listVoters, setVoterBlock, fingerprint,
     setTeamAbsent, applyWalkovers, deleteTeam,
-    teamEditState, updateTeamProfile,
+    teamEditState, updateTeamProfile, TEAM_EDIT_LOCK_AT,
     normalizeIdent, identToEmail, fmtPhonePretty,
     findCaptain,
     listPassRequests, addPassRequest, setPassRequestStatus, deletePassRequest,

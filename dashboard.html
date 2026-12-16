@@ -83,7 +83,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=13"></script>
+<script src="js/store.js?v=14"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -204,15 +204,15 @@ async function render() {
     </div>`;
   })() : '';
 
-  /* --- status edit data tim (cooldown nama & kunci H-7) --- */
+  /* --- status edit data tim (cooldown nama & kunci batas 18 Des 2026) --- */
   const editState = await Store.teamEditState(team);
   const nameHint = editState.locked
-    ? 'Data tim <b>terkunci</b> (H-7 menuju ' + App.fmtDate(editState.eventDate, false) + ') — hubungi panitia untuk perubahan.'
+    ? 'Data tim <b>terkunci</b> — batas edit sudah lewat (' + App.fmtDate(editState.lockAt, false) + ') — hubungi panitia untuk perubahan.'
     : (editState.canEditName
       ? 'Nama tim boleh diubah — <b>sisa 1x edit dalam 3 hari</b> terhitung sejak perubahan terakhir.'
       : 'Nama tim sudah diubah 1x dalam 3 hari — bisa lagi dalam <b>' + Math.ceil(editState.nameRemain / 3600000) + ' jam</b>.');
   const lockInfo = editState.locked ? '' :
-    `<div class="hint"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Semua data tim terkunci otomatis mulai <b>${App.fmtDate(editState.lockAt, false)}</b> (H-7).</div>`;
+    `<div class="hint"><svg class="ico"><use href="assets/icons.svg?v=2#lock"></use></svg> Semua data tim terkunci otomatis mulai <b>${App.fmtDate(editState.lockAt, false)}</b> — edit hanya bisa sebelum tanggal tersebut.</div>`;
 
   box.innerHTML = `
     ${roomCardHTML}
@@ -276,7 +276,7 @@ async function render() {
           <div class="field">
             <label><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Nama Tim</label>
             <input id="edTeamName" value="${App.esc(team.team_name)}" maxlength="40" autocomplete="organization">
-            <span class="hint">Nama tim bersifat final — hanya bisa diubah 1x dalam 3 hari &amp; terkunci di H-7.</span>
+            <span class="hint">Nama tim bersifat final — hanya bisa diubah 1x dalam 3 hari &amp; terkunci mulai 18 Des 2026.</span>
           </div>
           <div class="divider"></div>
           <div class="eyebrow">Nickname • ID Mobile Legends • Peran</div>
