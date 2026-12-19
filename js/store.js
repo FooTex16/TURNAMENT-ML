@@ -330,7 +330,8 @@
       else if (!m.team1_id && m.team2_id) { m.winner_id = m.team2_id; m.status = 'finished'; m.bye = true; }
       else { m.bye = false; }
     }
-    propagate(matches, m);
+    // NO AUTO PROPAGATE - admin manually sets teams for each round
+    // propagate(matches, m);  // DISABLED: admin manually determines matchups
   }
 
   /* ==========================================================
@@ -992,6 +993,16 @@
     const evId = await activeEventId();
     const matches = buildRounds(teams.map(t => t.id));
     matches.forEach(m => m.event_id = evId);
+    // status: round 0 with both teams = scheduled, bye = finished, round 1+ = waiting (admin sets manually)
+    matches.forEach(m => {
+      if (m.round_index === 0) {
+        if (m.team1_id && m.team2_id) m.status = 'scheduled';
+        else if (m.team1_id || m.team2_id) m.status = 'finished'; // bye
+        else m.status = 'waiting';
+      } else {
+        m.status = 'waiting';
+      }
+    });
     if (mode === 'demo') {
       const old = demo.matches.filter(m => m.event_id && m.event_id !== evId);
       demo.matches = old.concat(matches);
@@ -1013,8 +1024,12 @@
       const m = demo.matches.find(x => x.id === id);
       if (!m) return { error: 'Pertandingan tidak ditemukan.' };
       Object.assign(m, patch);
-      if (m.status !== 'live') m.status = (m.score1 != null && m.score2 != null) ? 'finished' : (m.scheduled_at ? 'scheduled' : 'waiting');
-      applyResultAndUpdate(demo.matches, m);
+      if (m.status !== 'live') {
+        // status logic: both teams = scheduled, otherwise waiting
+        m.status = (m.team1_id && m.team2_id) ? 'scheduled' : 'waiting';
+      }
+      // NO AUTO PROPAGATE - admin manually sets teams for each round
+      // applyResultAndUpdate(demo.matches, m);  // DISABLED
       saveDemo(); notify();
       return { ok: true };
     }
@@ -1022,8 +1037,12 @@
     const m = matches.find(x => x.id === id);
     if (!m) return { error: 'Pertandingan tidak ditemukan.' };
     Object.assign(m, patch);
-    if (m.status !== 'live') m.status = (m.score1 != null && m.score2 != null) ? 'finished' : (m.scheduled_at ? 'scheduled' : 'waiting');
-    applyResultAndUpdate(matches, m);
+    if (m.status !== 'live') {
+      // status logic: both teams = scheduled, otherwise waiting
+      m.status = (m.team1_id && m.team2_id) ? 'scheduled' : 'waiting';
+    }
+    // NO AUTO PROPAGATE - admin manually sets teams for each round
+    // applyResultAndUpdate(matches, m);  // DISABLED
     const { error } = await sb.from('matches').upsert(matches, { onConflict: 'id' });
     if (error) return { error: error.message };
     notify();
