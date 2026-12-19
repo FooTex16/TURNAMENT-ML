@@ -725,7 +725,9 @@
           m.walkover = a1 ? m.team1_id : m.team2_id;   /* tim yang tersingkir */
           m.score1 = null; m.score2 = null;
           m.status = 'finished';
-          propagate(matches, m);
+          // NO AUTO PROPAGATE - admin manually sets teams for each round
+          // propagate(matches, m);  // DISABLED
+          clearParentSlot(matches, m);
         }
         m.__dirty = true;
         hit++; changed++;

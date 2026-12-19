@@ -531,7 +531,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=18"></script>
+<script src="js/store.js?v=19"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -1319,11 +1319,13 @@ function renderMatches() {
       const tOpts2 = verifiedTeams.map(t => `<option value="${t.id}" ${m.team2_id === t.id ? 'selected' : ''}>${App.esc(t.team_name)}</option>`).join('');
       const teamSelect1 = `<select data-t1="${m.id}" aria-label="Tim 1"><option value="">— Pilih Tim —</option>${tOpts1}</select>`;
       const teamSelect2 = `<select data-t2="${m.id}" aria-label="Tim 2"><option value="">— Pilih Tim —</option>${tOpts2}</select>`;
+      const clearBtn1 = `<button type="button" class="btn btn-red btn-sm" data-cleart1="${m.id}" title="Kosongkan Tim 1" aria-label="Kosongkan Tim 1"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>`;
+      const clearBtn2 = `<button type="button" class="btn btn-red btn-sm" data-cleart2="${m.id}" title="Kosongkan Tim 2" aria-label="Kosongkan Tim 2"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg></button>`;
       html += `
       <div style="background:linear-gradient(165deg,rgba(10,15,30,.9),rgba(7,11,22,.95)); border:1px solid rgba(148,172,226,.22); padding:16px; clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)">
         <div class="form-row">
-          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Tim 1</label>${teamSelect1}</div>
-          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Tim 2</label>${teamSelect2}</div>
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Tim 1</label>${teamSelect1} ${clearBtn1}</div>
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Tim 2</label>${teamSelect2} ${clearBtn2}</div>
           <div class="field"><button type="button" class="btn btn-ghost btn-sm" data-swap="${m.id}" style="margin-top:28px"><svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Tukar</button></div>
         </div>
         <div class="flex-between">
@@ -1521,6 +1523,23 @@ function renderMatches() {
       const r = await Store.updateMatch(id, patch);
       if (r.error) return App.toast(r.error, 'err');
       App.toast('Tim pertandingan diperbarui.', 'ok');
+      render();
+    };
+  });
+
+  /* --- kosongkan tim 1 atau tim 2 (kosongkan slot lawan) --- */
+  box.querySelectorAll('[data-cleart1], [data-cleart2]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.cleart1 ? btn.dataset.cleart1 : btn.dataset.cleart2;
+      const isT1 = !!btn.dataset.cleart1;
+      const t1 = box.querySelector(`[data-t1="${id}"]`);
+      const t2 = box.querySelector(`[data-t2="${id}"]`);
+      if (!t1 || !t2) return;
+      
+      const patch = isT1 ? { team1_id: null } : { team2_id: null };
+      const r = await Store.updateMatch(id, patch);
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast('Tim dikosongkan.', 'ok');
       render();
     };
   });
