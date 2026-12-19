@@ -282,7 +282,7 @@
         id: uid(), round_index: r, match_index: i,
         team1_id: m.team1_id, team2_id: m.team2_id,
         score1: null, score2: null, winner_id: null,
-        scheduled_at: null, status: 'waiting'
+        scheduled_at: null, status: 'waiting', bye: false
       });
     }));
 
@@ -324,6 +324,12 @@
 
   function applyResultAndUpdate(matches, m) {
     recomputeWinner(m);
+    // bye handling: jika satu tim kosong di round 0, otomatis bye
+    if (m.round_index === 0) {
+      if (m.team1_id && !m.team2_id) { m.winner_id = m.team1_id; m.status = 'finished'; m.bye = true; }
+      else if (!m.team1_id && m.team2_id) { m.winner_id = m.team2_id; m.status = 'finished'; m.bye = true; }
+      else { m.bye = false; }
+    }
     propagate(matches, m);
   }
 

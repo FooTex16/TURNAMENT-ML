@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=14">
+<link rel="stylesheet" href="css/style.css?v=15">
 </head>
 <body class="page-admin">
 
@@ -531,7 +531,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=14"></script>
+<script src="js/store.js?v=16"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -1314,8 +1314,18 @@ function renderMatches() {
       const dt = m.scheduled_at ? new Date(m.scheduled_at) : null;
       const local = dt ? new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '';
       const st = m.stats || null;
+      const verifiedTeams = TEAMS.filter(t => t.payment_status === 'verified' && !t.absent);
+      const tOpts1 = verifiedTeams.map(t => `<option value="${t.id}" ${m.team1_id === t.id ? 'selected' : ''}>${App.esc(t.team_name)}</option>`).join('');
+      const tOpts2 = verifiedTeams.map(t => `<option value="${t.id}" ${m.team2_id === t.id ? 'selected' : ''}>${App.esc(t.team_name)}</option>`).join('');
+      const teamSelect1 = `<select data-t1="${m.id}" aria-label="Tim 1"><option value="">— Pilih Tim —</option>${tOpts1}</select>`;
+      const teamSelect2 = `<select data-t2="${m.id}" aria-label="Tim 2"><option value="">— Pilih Tim —</option>${tOpts2}</select>`;
       html += `
       <div style="background:linear-gradient(165deg,rgba(10,15,30,.9),rgba(7,11,22,.95)); border:1px solid rgba(148,172,226,.22); padding:16px; clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)">
+        <div class="form-row">
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Tim 1</label>${teamSelect1}</div>
+          <div class="field"><label><svg class="ico"><use href="assets/icons.svg?v=2#users"></use></svg> Tim 2</label>${teamSelect2}</div>
+          <div class="field"><button type="button" class="btn btn-ghost btn-sm" data-swap="${m.id}" style="margin-top:28px"><svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Tukar</button></div>
+        </div>
         <div class="flex-between">
           <b style="font-family:var(--display); font-size:21px; letter-spacing:1.4px; text-transform:uppercase">${App.esc(tName(m.team1_id))} <span class="muted">vs</span> ${App.esc(tName(m.team2_id))}</b>
           <div class="flex" style="gap:6px">${m.walkover ? '<span class="badge badge-red">Walkover</span>' : ''}${App.matchBadge(m.status)}</div>
@@ -1489,6 +1499,53 @@ function renderMatches() {
       } else {
         App.toast('Pertandingan tersimpan. Papan publik ikut ter-update.', 'ok');
       }
+      render();
+    };
+  });
+
+  /* --- ganti tim manual di bracket (dropdown Tim 1 / Tim 2) --- */
+  box.querySelectorAll('[data-t1], [data-t2]').forEach(sel => {
+    sel.onchange = async () => {
+      const id = sel.dataset.t1 ? sel.dataset.t1 : sel.dataset.t2;
+      const isT1 = !!sel.dataset.t1;
+      const teamId = sel.value || null;
+      if (!teamId) return;
+      // cek duplikat di pertandingan yang sama
+      const otherSel = box.querySelector(isT1 ? `[data-t2="${id}"]` : `[data-t1="${id}"]`);
+      if (otherSel && otherSel.value === teamId) {
+        App.toast('Tim tidak boleh sama dengan lawannya.', 'err');
+        sel.value = '';
+        return;
+      }
+      const patch = isT1 ? { team1_id: teamId } : { team2_id: teamId };
+      const r = await Store.updateMatch(id, patch);
+      if (r.error) return App.toast(r.error, 'err');
+      App.toast('Tim pertandingan diperbarui.', 'ok');
+      render();
+    };
+  });
+
+  /* --- tukar tim 1 & tim 2 (swap) --- */
+  box.querySelectorAll('[data-swap]').forEach(btn => {
+    btn.onclick = async () => {
+      const id = btn.dataset.swap;
+      const t1 = box.querySelector(`[data-t1="${id}"]`);
+      const t2 = box.querySelector(`[data-t2="${id}"]`);
+      if (!t1 || !t2) return;
+      const v1 = t1.value, v2 = t2.value;
+      if (!v1 && !v2) return App.toast('Tidak ada tim untuk ditukar.', 'err');
+      // cek duplikat
+      if (v1 && v2 && v1 === v2) return App.toast('Tim sudah sama, tidak bisa ditukar.', 'err');
+      // swap
+      t1.value = v2; t2.value = v1;
+      // update via store
+      const r1 = v1 ? { team2_id: v1 } : { team2_id: null };
+      const r2 = v2 ? { team1_id: v2 } : { team1_id: null };
+      const res1 = await Store.updateMatch(id, r1);
+      if (res1.error) return App.toast(res1.error, 'err');
+      const res2 = await Store.updateMatch(id, r2);
+      if (res2.error) return App.toast(res2.error, 'err');
+      App.toast('Tim ditukar.', 'ok');
       render();
     };
   });
