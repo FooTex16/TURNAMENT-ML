@@ -286,11 +286,13 @@
       });
     }));
 
-    /* bye: satu tim kosong = langsung menang, maju ke babak berikutnya */
+    /* bye: satu tim kosong = langsung menang, tapi TIDAK auto-propagate ke babak berikutnya
+       admin yang tentukan lawan manual di babak selanjutnya */
     matches.filter(m => m.round_index === 0).forEach(m => {
       if (m.team1_id && !m.team2_id) { m.winner_id = m.team1_id; m.status = 'finished'; m.bye = true; }
       if (!m.team1_id && m.team2_id) { m.winner_id = m.team2_id; m.status = 'finished'; m.bye = true; }
-      if (m.winner_id) propagate(matches, m);
+      // NO AUTO PROPAGATE - admin manually sets teams for each round
+      // if (m.winner_id) propagate(matches, m);
     });
     return matches;
   }
