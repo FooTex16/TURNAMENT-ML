@@ -568,10 +568,18 @@ select option[value=""] { color: #a9b4d8; }
   background: linear-gradient(180deg, var(--gold), transparent);
 }
 .member-box .member-head {
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
   margin-bottom: 11px; font-family: var(--display); font-size: 16px;
   letter-spacing: 2px; text-transform: uppercase; color: var(--gold); font-weight: 600;
 }
+.member-box .member-head > span:first-child { display: flex; align-items: center; gap: 8px; }
+.member-box .member-head .et-role {
+  font-family: var(--body); font-size: 14px; letter-spacing: 0; text-transform: none; font-weight: 500;
+  color: var(--text); background: rgba(4, 6, 13, .55);
+  border: 1px solid rgba(148, 172, 226, .28); border-radius: 8px;
+  padding: 5px 9px; min-height: 34px;
+}
+.member-box .member-head .et-role:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(243, 197, 82, .18); }
 
 /* ============================== 7. BADGES ============================== */
 .badge {

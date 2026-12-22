@@ -1392,6 +1392,86 @@
     return { ok: true, state: await teamEditState(team) };
   }
 
+  /* ==========================================================
+     EDIT TIM OLEH ADMIN — TANPA batasan tanggal/kunci kapten
+     Bisa diubah: team_name, captain_name, captain_phone,
+     members (nick/mlid/role x5), logo
+     ========================================================== */
+  async function adminUpdateTeam(teamId, patch) {
+    patch = patch || {};
+    const { user } = await auth.getSession();
+    if (!user) return { error: 'Masuk akun dulu.' };
+    const prof = await auth.getProfile();
+    if (!prof || prof.role !== 'admin') return { error: 'Hanya admin yang bisa mengubah data tim.' };
+
+    const team = mode === 'demo'
+      ? demo.teams.find(t => t.id === teamId)
+      : (await listTeams()).find(t => t.id === teamId);
+    if (!team) return { error: 'Tim tidak ditemukan.' };
+
+    const row = {};
+
+    if (patch.team_name !== undefined) {
+      const v = String(patch.team_name).trim();
+      if (v.length < 3) return { error: 'Nama tim minimal 3 karakter.' };
+      if (v.length > 40) return { error: 'Nama tim maksimal 40 karakter.' };
+      row.team_name = v;
+    }
+
+    if (patch.captain_name !== undefined) {
+      const v = String(patch.captain_name).trim();
+      if (v.length < 1) return { error: 'Nama kapten tidak boleh kosong.' };
+      if (v.length > 40) return { error: 'Nama kapten maksimal 40 karakter.' };
+      row.captain_name = v;
+    }
+
+    if (patch.captain_phone !== undefined) {
+      let v = String(patch.captain_phone).trim();
+      if (v) {
+        if (/^08\d/.test(v)) v = '62' + v.slice(2);   /* 08xx -> 628xx (format tersimpan) */
+        if (!/^62\d{8,13}$/.test(v)) return { error: 'No. WA kapten tidak valid — contoh 0812xxxxxxxx atau 62812xxxxxxxx.' };
+      }
+      row.captain_phone = v;
+    }
+
+    if (patch.members !== undefined) {
+      if (!Array.isArray(patch.members) || patch.members.length !== 5) return { error: 'Roster harus tepat 5 pemain.' };
+      const members = [];
+      for (let i = 0; i < 5; i++) {
+        const m = patch.members[i] || {};
+        const old = (team.members && team.members[i]) || {};
+        const nick = String(m.nick != null ? m.nick : (old.nick || '')).trim().slice(0, 24);
+        const mlid = String(m.mlid != null ? m.mlid : (old.mlid || '')).trim();
+        const role = String(m.role != null ? m.role : (old.role || '')).trim().slice(0, 24);
+        if (nick.length < 2) return { error: 'Nickname pemain ke-' + (i + 1) + ' minimal 2 karakter.' };
+        if (mlid && !/^\d{5,15}$/.test(mlid)) return { error: 'ID Mobile Legends pemain ke-' + (i + 1) + ' harus 5-15 digit angka.' };
+        members.push({ nick, mlid, role });
+      }
+      row.members = members;
+    }
+
+    if (patch.logo !== undefined) {
+      const v = String(patch.logo || '');
+      if (v) {
+        if (!/^data:image\/(webp|png|jpe?g);base64,[A-Za-z0-9+/=]+$/.test(v)) return { error: 'File logo tidak valid — pakai gambar JPG/PNG/WebP.' };
+        if (v.length > 140000) return { error: 'Logo terlalu besar (maksimal sekitar 100 KB setelah diproses). Coba gambar lain.' };
+      }
+      row.logo = v || null;
+    }
+
+    if (!Object.keys(row).length) return { error: 'Tidak ada perubahan untuk disimpan.' };
+
+    if (mode === 'demo') {
+      Object.assign(team, row);
+      saveDemo(); notify();
+      return { ok: true };
+    }
+    const { error } = await sb.from('teams').update(row).eq('id', teamId);
+    if (error) return { error: error.message };
+    notify();
+    return { ok: true };
+  }
+
   function fmtStamp(iso) {
     const d = new Date(iso);
     if (isNaN(d)) return String(iso || '');
@@ -1726,7 +1806,7 @@
     listSurvey, saveSurveyQuestion, deleteSurveyQuestion, reorderSurvey, surveyResults,
     listVoters, setVoterBlock, fingerprint,
     setTeamAbsent, applyWalkovers, deleteTeam,
-    teamEditState, updateTeamProfile, TEAM_EDIT_LOCK_AT,
+    teamEditState, updateTeamProfile, adminUpdateTeam, TEAM_EDIT_LOCK_AT,
     normalizeIdent, identToEmail, fmtPhonePretty,
     findCaptain,
     listPassRequests, addPassRequest, setPassRequestStatus, deletePassRequest,

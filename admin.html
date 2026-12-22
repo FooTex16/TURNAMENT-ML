@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Teko:wght@500;600;700&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Oxanium:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body class="page-admin">
 
@@ -528,10 +528,60 @@
   </div>
 </div>
 
+<!-- ===== MODAL: EDIT TIM (admin) — ganti nama, kapten, WA, roster, logo ===== -->
+<div class="modal-back" id="editTeamBack" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editTeamTitle">
+    <div class="modal-head">
+      <h3 id="editTeamTitle"><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> <span>Edit Data Tim</span></h3>
+      <button type="button" class="modal-x" data-close aria-label="Tutup"><svg class="ico"><use href="assets/icons.svg?v=2#x"></use></svg></button>
+    </div>
+
+    <form class="form" id="editTeamForm" style="gap:12px">
+      <input type="hidden" id="etTeamId">
+      <p class="hint" id="etTeamLabel" style="margin:0 0 4px"></p>
+
+      <div class="field">
+        <label><svg class="ico"><use href="assets/icons.svg?v=2#trophy"></use></svg> Nama Tim *</label>
+        <input id="etTeamName" required maxlength="40" placeholder="Contoh: RRQ Santri" autocomplete="off" autocapitalize="words">
+      </div>
+      <div class="field">
+        <label><svg class="ico"><use href="assets/icons.svg?v=2#user"></use></svg> Nama Kapten *</label>
+        <input id="etCaptainName" required maxlength="40" placeholder="Nama lengkap kapten" autocomplete="off" autocapitalize="words">
+      </div>
+      <div class="field">
+        <label><svg class="ico"><use href="assets/icons.svg?v=2#chat"></use></svg> No. WA Kapten</label>
+        <input id="etCaptainPhone" placeholder="0812xxxxxxxx" inputmode="tel" autocomplete="off">
+        <span class="hint">Kosongkan bila tidak ada WA. Format otomatis disimpan 628xxx.</span>
+      </div>
+
+      <div class="field">
+        <label><svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg> Logo Tim</label>
+        <div class="logo-pick">
+          <div class="logo-prev" id="etLogoPrev"><svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg></div>
+          <div class="logo-pick-txt">
+            <div class="logo-actions">
+              <button type="button" class="btn btn-blue btn-sm" id="etLogoBtn"><svg class="ico"><use href="assets/icons.svg?v=2#upload"></use></svg> Pilih Foto</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="etLogoDel"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg> Hapus</button>
+            </div>
+            <span class="hint" id="etLogoHint">JPG/PNG maks 5 MB — otomatis dikompres agar halaman tetap ringan.</span>
+          </div>
+        </div>
+        <input type="file" id="etLogoFile" accept="image/*" class="file-input">
+      </div>
+
+      <div class="divider"></div>
+      <span class="eyebrow" style="color:var(--gold)">Anggota Tim — 5 Pemain (Nickname / ID / Role)</span>
+      <div id="etMembers" class="form" style="gap:10px"></div>
+
+      <button class="btn btn-blue btn-block" type="submit" id="etSubmit"><svg class="ico"><use href="assets/icons.svg?v=2#save"></use></svg> Simpan Perubahan</button>
+    </form>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=22"></script>
+<script src="js/store.js?v=23"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -1131,6 +1181,7 @@ function renderTeams() {
           ${t.payment_status !== 'rejected' && t.payment_status !== 'verified' ? `<button class="btn btn-red btn-sm" data-pay="${t.id}" data-status="rejected">Tolak</button>` : ''}
           ${t.payment_status !== 'unpaid' ? `<button class="btn btn-ghost btn-sm" data-pay="${t.id}" data-status="unpaid">Reset</button>` : ''}
           <button class="btn ${t.absent ? 'btn-blue' : 'btn-red'} btn-sm" data-absent="${t.id}" title="Tim berkehalangan -> lawan menang walkover otomatis">${t.absent ? 'Izinkan Ikut' : 'Tidak Ikut'}</button>
+          <button class="btn btn-ghost btn-sm" data-editteam="${t.id}" title="Edit data tim: nama, kapten, WA, roster, logo" aria-label="Edit tim ${App.esc(t.team_name)}"><svg class="ico"><use href="assets/icons.svg?v=2#edit"></use></svg> Edit</button>
           <button class="btn btn-ghost btn-sm" data-delteam="${t.id}" title="Hapus tim ini dari daftar" aria-label="Hapus tim ${App.esc(t.team_name)}"><svg class="ico"><use href="assets/icons.svg?v=2#trash"></use></svg> Hapus</button>
         </div>
       </td>
@@ -1974,6 +2025,130 @@ document.getElementById('atCopy').onclick = async () => {
     catch (e2) { App.toast('Gagal menyalin — salin manual.', 'err'); }
     ta.remove();
   }
+};
+
+/* ===== MODAL: EDIT TIM (admin) =====
+   Ganti: nama tim, nama kapten, WA kapten, roster (nick/ID/role), logo.
+   Tanpa batasan deadline kapten — hanya admin yang bisa. */
+let ET_LOGO = null;   /* null = belum disentuh (pertahankan logo lama), '' = hapus, dataURL = ganti */
+const ET_ROLES = ['Mid Laner', 'Gold Laner', 'EXP Laner', 'Roamer', 'Jungler'];
+
+function etVal(id) { return (document.getElementById(id) || { value: '' }).value.trim(); }
+
+function etRenderMembers(team) {
+  document.getElementById('etMembers').innerHTML = ET_ROLES.map((r, i) => {
+    const m = (team.members && team.members[i]) || {};
+    const role = m.role != null && m.role !== '' ? m.role : r;
+    return `
+    <div class="member-box">
+      <div class="member-head">
+        <span>Player ${i + 1} — <input id="etRole${i}" class="et-role" value="${App.esc(role)}" maxlength="24" placeholder="Role (Mid Laner, Jungler…)" autocomplete="off" style="width:120px"></span>
+        ${i === 0 ? '<span class="badge badge-gold"><svg class="ico"><use href="assets/icons.svg?v=2#crown"></use></svg> Kapten</span>' : ''}
+      </div>
+      <div class="form-row">
+        <input id="etNick${i}" placeholder="Nickname in-game" maxlength="24" value="${App.esc(m.nick || '')}" autocomplete="off">
+        <input id="etMlid${i}" placeholder="ID Mobile Legends (opsional)" inputmode="numeric" maxlength="15" value="${App.esc(m.mlid || '')}" autocomplete="off">
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function etOpen(team) {
+  const back = document.getElementById('editTeamBack');
+  if (!team) return;
+  document.getElementById('etTeamId').value = team.id;
+  document.getElementById('etTeamLabel').textContent = 'Mengubah: ' + team.team_name;
+  document.getElementById('etTeamName').value = team.team_name || '';
+  document.getElementById('etCaptainName').value = team.captain_name || '';
+  document.getElementById('etCaptainPhone').value = team.captain_phone || '';
+  etRenderMembers(team);
+
+  /* logo: tampilkan yang sudah ada */
+  ET_LOGO = null;
+  const prev = document.getElementById('etLogoPrev');
+  const hint = document.getElementById('etLogoHint');
+  if (team.logo) {
+    prev.innerHTML = '<img alt="Logo tim" src="' + App.esc(team.logo) + '">';
+    document.getElementById('etLogoDel').classList.remove('hidden');
+    hint.textContent = 'Logo saat ini — pilih foto baru untuk mengganti, atau Hapus untuk melepas.';
+  } else {
+    prev.innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg>';
+    document.getElementById('etLogoDel').classList.add('hidden');
+    hint.textContent = 'JPG/PNG maks 5 MB — otomatis dikompres agar halaman tetap ringan.';
+  }
+  document.getElementById('etLogoFile').value = '';
+  back.hidden = false;
+  document.getElementById('etTeamName').focus();
+}
+
+function etClose() { document.getElementById('editTeamBack').hidden = true; }
+
+/* tombol edit di baris tim (delegasi: baris di-render ulang saat data berubah) */
+document.getElementById('teamRows').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-editteam]');
+  if (!b) return;
+  const t = TEAMS.find(x => x.id === b.dataset.editteam);
+  etOpen(t);
+});
+
+/* tutup modal edit (X / klik luar / Escape) */
+document.getElementById('editTeamBack').addEventListener('click', e => {
+  if (e.target === document.getElementById('editTeamBack') || e.target.closest('[data-close]')) etClose();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !document.getElementById('editTeamBack').hidden) etClose();
+});
+
+/* logo tim (modal edit) */
+const etLogoFile = document.getElementById('etLogoFile');
+document.getElementById('etLogoBtn').onclick = () => etLogoFile.click();
+document.getElementById('etLogoDel').onclick = () => {
+  ET_LOGO = '';
+  etLogoFile.value = '';
+  document.getElementById('etLogoPrev').innerHTML = '<svg class="ico"><use href="assets/icons.svg?v=2#image"></use></svg>';
+  document.getElementById('etLogoDel').classList.add('hidden');
+  document.getElementById('etLogoHint').textContent = 'Logo akan dihapus saat disimpan.';
+};
+etLogoFile.onchange = async () => {
+  const f = etLogoFile.files && etLogoFile.files[0];
+  if (!f) return;
+  const hint = document.getElementById('etLogoHint');
+  hint.textContent = 'Memproses foto… (dikecilkan otomatis)';
+  try {
+    const dataUrl = await App.compressImage(f, { max: 256, quality: 0.82 });
+    ET_LOGO = dataUrl;
+    document.getElementById('etLogoPrev').innerHTML = '<img alt="Logo tim" src="' + dataUrl + '">';
+    document.getElementById('etLogoDel').classList.remove('hidden');
+    hint.textContent = 'Logo siap — ' + Math.max(1, Math.round(dataUrl.length / 1024)) + ' KB (sudah dikompres).';
+  } catch (err) {
+    etLogoFile.value = '';
+    hint.textContent = (err && err.message) || 'Gambar gagal diproses.';
+    App.toast((err && err.message) || 'Gambar gagal diproses.', 'err');
+  }
+};
+
+document.getElementById('editTeamForm').onsubmit = async (e) => {
+  e.preventDefault();
+  const id = document.getElementById('etTeamId').value;
+  const team = TEAMS.find(x => x.id === id);
+  if (!team) return App.toast('Tim tidak ditemukan.', 'err');
+  const btn = document.getElementById('etSubmit');
+  const members = [];
+  for (let i = 0; i < 5; i++) members.push({ role: etVal('etRole' + i), nick: etVal('etNick' + i), mlid: etVal('etMlid' + i) });
+
+  btn.disabled = true;
+  const res = await Store.adminUpdateTeam(id, {
+    team_name: etVal('etTeamName'),
+    captain_name: etVal('etCaptainName'),
+    captain_phone: etVal('etCaptainPhone'),
+    members,
+    logo: ET_LOGO === null ? undefined : ET_LOGO
+  });
+  btn.disabled = false;
+  if (res.error) return App.toast(res.error, 'err');
+  App.toast('Data tim "' + etVal('etTeamName') + '" diperbarui.', 'ok');
+  etClose();
+  render();
 };
 
 /* ===== RESET DEMO ===== */
