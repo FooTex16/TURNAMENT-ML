@@ -1027,8 +1027,9 @@
     if (mode === 'demo') {
       const m = demo.matches.find(x => x.id === id);
       if (!m) return { error: 'Pertandingan tidak ditemukan.' };
+      const statusInPatch = 'status' in patch;
       Object.assign(m, patch);
-      if (m.status !== 'live') {
+      if (!statusInPatch && m.status !== 'live') {
         // status logic: both teams = scheduled, otherwise waiting
         m.status = (m.team1_id && m.team2_id) ? 'scheduled' : 'waiting';
       }
@@ -1040,14 +1041,18 @@
     const matches = await listMatches();
     const m = matches.find(x => x.id === id);
     if (!m) return { error: 'Pertandingan tidak ditemukan.' };
+    const statusInPatch = 'status' in patch;
     Object.assign(m, patch);
-    if (m.status !== 'live') {
+    if (!statusInPatch && m.status !== 'live') {
       // status logic: both teams = scheduled, otherwise waiting
       m.status = (m.team1_id && m.team2_id) ? 'scheduled' : 'waiting';
     }
     // NO AUTO PROPAGATE - admin manually sets teams for each round
     // applyResultAndUpdate(matches, m);  // DISABLED
-    const { error } = await sb.from('matches').upsert(matches, { onConflict: 'id' });
+    /* tulis HANYA baris match ini (bukan seluruh array) — aman, tidak mengganggu data lain */
+    const up = { ...patch };
+    if (!statusInPatch) up.status = m.status;
+    const { error } = await sb.from('matches').update(up).eq('id', id);
     if (error) return { error: error.message };
     notify();
     return { ok: true };

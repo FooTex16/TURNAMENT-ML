@@ -531,7 +531,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=21"></script>
+<script src="js/store.js?v=22"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -1573,7 +1573,13 @@ function renderMatches() {
 document.getElementById('genBracket').onclick = async () => {
   const verified = TEAMS.filter(t => t.payment_status === 'verified').length;
   if (verified < 2) return App.toast('Minimal 2 tim yang sudah disetujui.', 'err');
-  if (MATCHES.length && !confirm('Bracket lama akan DIGANTI.\n\nSemua jadwal, skor, statistik, dan KODE ROOM yang sudah diisi akan dihapus. Isi kode room setelah bracket baru jadi.\n\nLanjutkan?')) return;
+  const hasProgress = MATCHES.some(m => (m.score1 != null || m.winner_id || m.stats));
+  if (MATCHES.length && !confirm(
+    (hasProgress
+      ? 'PERHATIAN: ada skor/pemenang/statistik yang sudah diisi. '
+      : '')
+    + 'Bracket lama akan DIGANTI.\n\nSemua jadwal, skor, statistik, dan KODE ROOM yang sudah diisi akan dihapus. Isi kode room setelah bracket baru jadi.\n\nLanjutkan?'
+  )) return;
   const r = await Store.createBracket();
   if (r.error) return App.toast(r.error, 'err');
   App.toast('Bracket dibuat: ' + r.count + ' pertandingan.', 'ok');
