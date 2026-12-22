@@ -203,7 +203,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=23"></script>
+<script src="js/store.js?v=24"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -231,7 +231,12 @@ function teamLogo(id) {
 function matchInnerHTML(m, r, totalRounds) {
   const t1 = teamName(m.team1_id);
   const t2 = teamName(m.team2_id);
-  const w = m.winner_id;
+  /* pemenang efektif: winner_id, atau turunan dari skor (fallback bila data stale) */
+  let w = m.winner_id;
+  if (m.status === 'finished' && m.score1 != null && m.score2 != null && m.score1 !== m.score2) {
+    w = m.score1 > m.score2 ? m.team1_id : m.team2_id;
+  }
+  const isBye = m.bye && !(m.team1_id && m.team2_id);
   const cls1 = !t1 ? 'tbd' : (w && w === m.team1_id ? 'winner' : (w ? 'loser' : ''));
   const cls2 = !t2 ? 'tbd' : (w && w === m.team2_id ? 'winner' : (w ? 'loser' : ''));
   /* skor: kosong -> bye ('W') / walkover ('W' vs 'WO') */
@@ -254,7 +259,7 @@ function matchInnerHTML(m, r, totalRounds) {
           <span>${isFinal ? '🏆 ' : ''}${roundName(r, totalRounds)} • M${m.match_index + 1}</span>
           ${m.status === 'live' ? '<span class="badge badge-red" style="padding:2px 9px">Live</span>'
             : m.walkover ? '<span class="badge badge-red" style="padding:2px 9px">Walkover</span>'
-            : m.bye ? '<span class="badge badge-blue" style="padding:2px 9px">Bye</span>'
+            : isBye ? '<span class="badge badge-blue" style="padding:2px 9px">Bye</span>'
             : m.status === 'finished' ? '<span class="gold">✓</span>'
             : m.scheduled_at ? '<span>' + App.fmtDate(m.scheduled_at, false) + '</span>' : '<span>TBD</span>'}
         </div>

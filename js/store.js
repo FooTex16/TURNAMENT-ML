@@ -305,6 +305,34 @@
     return false;
   }
 
+  /* Normalisasi field TERTURUN (bye & winner_id) dari kondisi tim/skor saat ini,
+     supaya tidak stale:
+     - 2 tim ada  -> bukan bye; pemenang dari skor (jika sudah ada), kecuali walkover
+     - 1 tim di round 0 -> BYE, tim itu menang otomatis
+     - 1 tim di round 1+ / tanpa tim -> menunggu, tanpa pemenang */
+  function recomputeDerived(m) {
+    const both = !!(m.team1_id && m.team2_id);
+    if (both) {
+      m.bye = false;
+      if (m.score1 != null && m.score2 != null) {
+        m.winner_id = m.score1 === m.score2 ? null : (m.score1 > m.score2 ? m.team1_id : m.team2_id);
+      } else if (!m.walkover) {
+        m.winner_id = null;
+      }
+    } else {
+      const single = m.team1_id || m.team2_id;
+      if (single && m.round_index === 0) {
+        m.bye = true;
+        m.winner_id = single;
+        m.score1 = null; m.score2 = null;
+      } else {
+        m.bye = false;
+        m.winner_id = null;
+        m.walkover = null;
+      }
+    }
+  }
+
   /* teruskan pemenang ke babak berikutnya sampai final */
   function propagate(matches, start) {
     let m = start;
@@ -1033,6 +1061,8 @@
         // status logic: both teams = scheduled, otherwise waiting
         m.status = (m.team1_id && m.team2_id) ? 'scheduled' : 'waiting';
       }
+      /* field turunan (bye/winner) selalu konsisten dengan tim & skor sekarang */
+      recomputeDerived(m);
       // NO AUTO PROPAGATE - admin manually sets teams for each round
       // applyResultAndUpdate(demo.matches, m);  // DISABLED
       saveDemo(); notify();
@@ -1047,15 +1077,50 @@
       // status logic: both teams = scheduled, otherwise waiting
       m.status = (m.team1_id && m.team2_id) ? 'scheduled' : 'waiting';
     }
+    /* field turunan (bye/winner) selalu konsisten dengan tim & skor sekarang */
+    recomputeDerived(m);
     // NO AUTO PROPAGATE - admin manually sets teams for each round
     // applyResultAndUpdate(matches, m);  // DISABLED
     /* tulis HANYA baris match ini (bukan seluruh array) — aman, tidak mengganggu data lain */
     const up = { ...patch };
     if (!statusInPatch) up.status = m.status;
+    up.bye = m.bye;
+    up.winner_id = m.winner_id;
+    up.walkover = m.walkover || null;
+    if (m.round_index === 0 && !m.team1_id !== !m.team2_id) { up.score1 = null; up.score2 = null; }
     const { error } = await sb.from('matches').update(up).eq('id', id);
     if (error) return { error: error.message };
     notify();
     return { ok: true };
+  }
+
+  /* Normalisasi SEMUA match aktif: bye & winner_id diturunkan ulang dari
+     tim/skor/walkover saat ini — untuk memperbaiki data yang sudah stale.
+     Hanya field turunan yang ditulis; input admin (skor, jadwal, status) utuh. */
+  async function recomputeAll() {
+    const matches = mode === 'demo' ? demo.matches.slice() : await listMatches();
+    let changed = 0;
+    matches.forEach(m => {
+      const before = [m.bye, m.winner_id, m.score1, m.score2, m.walkover].join('|');
+      recomputeDerived(m);
+      if ([m.bye, m.winner_id, m.score1, m.score2, m.walkover].join('|') !== before) {
+        m.__dirty = true;
+        changed++;
+      }
+    });
+    if (changed && mode === 'demo') saveDemo();
+    if (changed && mode !== 'demo') {
+      for (const m of matches) {
+        if (!m.__dirty) continue;
+        delete m.__dirty;
+        await sb.from('matches').update({
+          bye: m.bye, winner_id: m.winner_id,
+          score1: m.score1, score2: m.score2, walkover: m.walkover || null
+        }).eq('id', m.id);
+      }
+    }
+    notify();
+    return { ok: true, changed };
   }
 
   async function setRoom(matchId, code, published) {
@@ -1805,7 +1870,7 @@
     isRegistrationOpen, activeEventId,
     listSurvey, saveSurveyQuestion, deleteSurveyQuestion, reorderSurvey, surveyResults,
     listVoters, setVoterBlock, fingerprint,
-    setTeamAbsent, applyWalkovers, deleteTeam,
+    setTeamAbsent, applyWalkovers, deleteTeam, recomputeAll,
     teamEditState, updateTeamProfile, adminUpdateTeam, TEAM_EDIT_LOCK_AT,
     normalizeIdent, identToEmail, fmtPhonePretty,
     findCaptain,

@@ -258,6 +258,10 @@
           </div>
           <button class="btn" id="genBracket"><svg class="ico"><use href="assets/icons.svg?v=2#refresh"></use></svg> Buat / Ulangi</button>
         </div>
+        <p class="hint" style="margin-top:10px">Status, BYE, dan Pemenang dihitung otomatis dari tim &amp; skor yang ada. Kalau tampilan terlihat salah, klik tombol berikut untuk menghitung ulang — data input Anda tidak berubah.</p>
+        <div class="flex" style="gap:8px; flex-wrap:wrap; margin-top:6px">
+          <button class="btn btn-ghost btn-sm" id="recomputeBtn"><svg class="ico"><use href="assets/icons.svg?v=2#chart"></use></svg> Hitung Ulang BYE &amp; Pemenang</button>
+        </div>
       </div>
       <div id="matchList" class="grid" style="gap:14px"><p class="muted">Memuat…</p></div>
     </div>
@@ -581,7 +585,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=23"></script>
+<script src="js/store.js?v=24"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -1634,6 +1638,17 @@ document.getElementById('genBracket').onclick = async () => {
   const r = await Store.createBracket();
   if (r.error) return App.toast(r.error, 'err');
   App.toast('Bracket dibuat: ' + r.count + ' pertandingan.', 'ok');
+  render();
+};
+
+/* hitung ulang BYE & Pemenang dari tim/skor saat ini (perbaiki data stale) */
+document.getElementById('recomputeBtn').onclick = async () => {
+  const btn = document.getElementById('recomputeBtn');
+  btn.disabled = true;
+  const r = await Store.recomputeAll();
+  btn.disabled = false;
+  if (r.error) return App.toast(r.error, 'err');
+  App.toast(r.changed ? 'Berhasil dihitung ulang — ' + r.changed + ' pertandingan disesuaikan.' : 'Semua pertandingan sudah konsisten.', 'ok');
   render();
 };
 
