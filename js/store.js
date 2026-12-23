@@ -770,10 +770,10 @@
       for (const m of matches) {
         if (!m.__dirty) continue;
         delete m.__dirty;
-        await sb.from('matches').update({
+        await writeMatchRow(m.id, {
           winner_id: m.winner_id, score1: m.score1, score2: m.score2,
           status: m.status, walkover: m.walkover || null
-        }).eq('id', m.id);
+        });
       }
     }
     return { ok: true, changed };
@@ -1051,6 +1051,20 @@
     return { ok: true, count: matches.length };
   }
 
+  /* Tulis SATU baris match. Beberapa instalasi DB lama belum punya kolom
+     `walkover` — kalau Supabase menolak karena kolom itu, tulis ulang tanpa
+     kolom tersebut supaya perbaikan lain (bye/winner/skor) tetap tersimpan. */
+  async function writeMatchRow(id, row) {
+    let { error } = await sb.from('matches').update(row).eq('id', id);
+    if (error && error.message && error.message.indexOf('walkover') !== -1 && 'walkover' in row) {
+      const alt = Object.assign({}, row);
+      delete alt.walkover;
+      const retry = await sb.from('matches').update(alt).eq('id', id);
+      error = retry.error || null;
+    }
+    return { error: error || null };
+  }
+
   async function updateMatch(id, patch) {
     if (mode === 'demo') {
       const m = demo.matches.find(x => x.id === id);
@@ -1088,7 +1102,7 @@
     up.winner_id = m.winner_id;
     up.walkover = m.walkover || null;
     if (m.round_index === 0 && !m.team1_id !== !m.team2_id) { up.score1 = null; up.score2 = null; }
-    const { error } = await sb.from('matches').update(up).eq('id', id);
+    const { error } = await writeMatchRow(id, up);
     if (error) return { error: error.message };
     notify();
     return { ok: true };
@@ -1113,10 +1127,11 @@
       for (const m of matches) {
         if (!m.__dirty) continue;
         delete m.__dirty;
-        await sb.from('matches').update({
+        const { error } = await writeMatchRow(m.id, {
           bye: m.bye, winner_id: m.winner_id,
           score1: m.score1, score2: m.score2, walkover: m.walkover || null
-        }).eq('id', m.id);
+        });
+        if (error) return { error: error.message, changed };
       }
     }
     notify();

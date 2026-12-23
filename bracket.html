@@ -203,7 +203,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/store.js?v=24"></script>
+<script src="js/store.js?v=25"></script>
 <script src="js/motion.js?v=4"></script>
 <script src="js/app.js?v=10"></script>
 <script>
@@ -635,16 +635,25 @@ function renderStandings(matches) {
   const table = {};
   const ensure = id => (table[id] = table[id] || { id, main: 0, win: 0, loss: 0, point: 0 });
 
-  matches.filter(m => m.status === 'finished' && m.winner_id).forEach(m => {
+  matches.filter(m => m.status === 'finished').forEach(m => {
+    /* pemenang efektif: winner_id, atau turunan dari skor (fallback bila data stale) */
+    let w = m.winner_id;
+    if (m.score1 != null && m.score2 != null && m.score1 !== m.score2) {
+      w = m.score1 > m.score2 ? m.team1_id : m.team2_id;
+    }
+    if (!w) return;
     if (m.team1_id) ensure(m.team1_id);
     if (m.team2_id) ensure(m.team2_id);
+    /* pemenang harus salah satu peserta — data lama yang nyasar diabaikan */
+    if (w !== m.team1_id && w !== m.team2_id) return;
     if (m.team1_id && m.team2_id) {
       table[m.team1_id].main++; table[m.team2_id].main++;
-      const loser = m.winner_id === m.team1_id ? m.team2_id : m.team1_id;
-      table[m.winner_id].win++; table[m.winner_id].point += 3;
+      const loser = w === m.team1_id ? m.team2_id : m.team1_id;
+      table[w].win++; table[w].point += 3;
       table[loser].loss++;
-    } else if (m.winner_id) {
-      table[m.winner_id].main++;
+    } else {
+      ensure(w);
+      table[w].main++;
     }
   });
 
@@ -703,12 +712,18 @@ function renderRoundStats(matches, r) {
   const rec = {};
   const ensure = id => (rec[id] = rec[id] || { win: 0, loss: 0 });
   list.forEach(m => {
-    if (m.status !== 'finished' || !m.winner_id) return;
-    if (m.team1_id && m.team2_id) {
-      ensure(m.team1_id); ensure(m.team2_id);
-      const loser = m.winner_id === m.team1_id ? m.team2_id : m.team1_id;
-      rec[m.winner_id].win++; rec[loser].loss++;
+    if (m.status !== 'finished') return;
+    /* pemenang efektif: winner_id, atau turunan dari skor (fallback bila data stale) */
+    let w = m.winner_id;
+    if (m.score1 != null && m.score2 != null && m.score1 !== m.score2) {
+      w = m.score1 > m.score2 ? m.team1_id : m.team2_id;
     }
+    if (!w || !m.team1_id || !m.team2_id) return;
+    /* pemenang harus salah satu peserta — data lama yang nyasar diabaikan */
+    if (w !== m.team1_id && w !== m.team2_id) return;
+    ensure(m.team1_id); ensure(m.team2_id);
+    const loser = w === m.team1_id ? m.team2_id : m.team1_id;
+    rec[w].win++; rec[loser].loss++;
   });
   const wl = Object.entries(rec)
     .map(([id, v]) => ({ name: teamName(id) || 'Tim', win: v.win, loss: v.loss }))
@@ -821,11 +836,12 @@ async function loadAll() {
   const [teams, matches] = await Promise.all([Store.listTeams(), Store.listMatches()]);
   TEAMS = teams;
   ALL_MATCHES = matches;
-  renderBracket(matches);
-  renderStandings(matches);
-  renderLeaderboard(matches);
-  renderChampion(matches);
-  loadAnnouncements();
+  /* tiap renderer dijalankan terpisah — satu gagal, yang lain tetap tampil */
+  try { renderBracket(matches); } catch (e) { console.warn('renderBracket:', e); }
+  try { renderStandings(matches); } catch (e) { console.warn('renderStandings:', e); }
+  try { renderLeaderboard(matches); } catch (e) { console.warn('renderLeaderboard:', e); }
+  try { renderChampion(matches); } catch (e) { console.warn('renderChampion:', e); }
+  loadAnnouncements().catch(() => {});
   applyRtfMode({ resetView: false });   /* mode peta ikut diperbarui (view tetap) */
 }
 loadAll().catch(() => {}).finally(() => App.skeletonDone());
